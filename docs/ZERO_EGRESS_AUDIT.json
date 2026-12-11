@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "audit_tool": "LocalVault-ZeroEgressForensics/2.1",
+  "audited_at_utc": "2026-12-11T12:42:43.809115+00:00",
+  "verdict": "PASSED_ZERO_CLOUD_EGRESS",
+  "passed": true,
+  "trap_canary_verified": true,
+  "engines_verified": 6,
+  "static_network_imports_found": 0,
+  "outbound_sockets_attempted": 0,
+  "cloud_uploads_bytes": 0,
+  "total_audit_ms": 436.73,
+  "static_ast_audit": [
+    {
+      "file": "doc_formatter.py",
+      "lines": 1029,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "doc_formatter"
+    },
+    {
+      "file": "excel_forge.py",
+      "lines": 910,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "excel_forge"
+    },
+    {
+      "file": "repo_pack_studio.py",
+      "lines": 445,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "repo_pack_studio"
+    },
+    {
+      "file": "resume_ats_forge.py",
+      "lines": 601,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "resume_ats_forge"
+    },
+    {
+      "file": "contract_audit_cn.py",
+      "lines": 1007,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "contract_audit_cn"
+    },
+    {
+      "file": "reimburse_audit_cn.py",
+      "lines": 908,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "reimburse_audit_cn"
+    }
+  ],
+  "runtime_engine_runs": [
+    {
+      "engine": "doc_formatter",
+      "passed": true,
+      "elapsed_ms": 78.6,
+      "outbound_sockets_attempted": 0,
+      "highlight": "score 46->96"
+    },
+    {
+      "engine": "excel_forge",
+      "passed": true,
+      "elapsed_ms": 189.19,
+      "outbound_sockets_attempted": 0,
+      "highlight": "rows 2050->2000"
+    },
+    {
+      "engine": "resume_ats_forge",
+      "passed": true,
+      "elapsed_ms": 28.9,
+      "outbound_sockets_attempted": 0,
+      "highlight": "ATS score 96/100"
+    },
+    {
+      "engine": "contract_audit_cn",
+      "passed": true,
+      "elapsed_ms": 16.99,
+      "outbound_sockets_attempted": 0,
+      "highlight": "rules=38 findings=23"
+    },
+    {
+      "engine": "reimburse_audit_cn",
+      "passed": true,
+      "elapsed_ms": 15.67,
+      "outbound_sockets_attempted": 0,
+      "highlight": "rows=7 total=¥1829.50 dups=1 vat_err=1 cap=2"
+    },
+    {
+      "engine": "repo_pack_studio",
+      "passed": true,
+      "elapsed_ms": 20.29,
+      "outbound_sockets_attempted": 0,
+      "highlight": "packed=2 files, zip=23235B"
+    }
+  ]
+}

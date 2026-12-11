@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LocalVault AI NAS Studio v2.1: UGREEN $46,000 AI NAS Hackathon Bilingual Interactive Judge Pitch Deck with 6-Engine Zero-Cloud-Egress Forensic Audit, Inline Architecture SVG, Real Benchmarks, ROI Calculator and DXP Deployment Guide.">
+<meta property="og:url" content="https://caliperdev.site/cn-tools/index.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%235EEAD4' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>LocalVault AI NAS Studio v2.1 · UGREEN $46,000 Judge Pitch Deck</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  :root {
+    --paper:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#475569;
+    --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309; --blue:#1D4ED8;
+    --border:#DDD8CE; --soft:#ECE8DF; --mint:#5EEAD4;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.58;
+    background-image:radial-gradient(#D9D3C7 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .topbar {
+    position:sticky; top:0; z-index:40; background:var(--navy); color:#fff;
+    border-bottom:4px solid var(--teal); padding:12px 22px;
+  }
+  .topbar-in {
+    max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:12px;
+  }
+  .brand { font-size:15px; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; gap:9px; }
+  .brand-pill {
+    background:rgba(15,118,110,.35); border:1px solid var(--mint); color:var(--mint);
+    font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px;
+  }
+  .nav-links { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .nav-links a {
+    color:#CBD5E1; text-decoration:none; font-size:12.5px; font-weight:700;
+    padding:5px 10px; border-radius:7px; border:1px solid transparent;
+  }
+  .nav-links a:hover { color:#fff; border-color:#475569; background:rgba(255,255,255,.06); }
+  .btn-top {
+    background:#fff; color:var(--navy); border:none; border-radius:7px;
+    padding:6px 12px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit;
+  }
+  .btn-top.teal { background:var(--teal); color:#fff; }
+  .wrap { max-width:1240px; margin:0 auto; padding:24px 18px 60px; display:flex; flex-direction:column; gap:24px; }
+
+  .slide {
+    background:var(--card); border:2px solid var(--navy); border-radius:16px;
+    padding:26px 28px; box-shadow:7px 7px 0 var(--navy);
+  }
+  .slide-kicker {
+    font-family:Consolas,"Courier New",monospace; font-size:12px; font-weight:800;
+    color:var(--teal); letter-spacing:.09em; text-transform:uppercase; margin-bottom:6px;
+  }
+  .slide h1 { margin:0 0 10px; font-size:30px; line-height:1.25; color:var(--navy); }
+  .slide h2 { margin:0 0 10px; font-size:22px; color:var(--navy); }
+  .lead { font-size:15px; color:var(--muted); margin:0 0 18px; max-width:960px; }
+
+  .hero-kpis {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap:14px; margin:18px 0;
+  }
+  .hkpi {
+    background:#FAF9F5; border:1.5px solid var(--border); border-left:5px solid var(--teal);
+    border-radius:10px; padding:14px 16px;
+  }
+  .hkpi.coral { border-left-color:var(--coral); }
+  .hkpi.blue { border-left-color:var(--blue); }
+  .hkpi .k { font-size:11.5px; color:var(--muted); font-weight:700; }
+  .hkpi .v { font-size:26px; font-weight:800; color:var(--navy); margin-top:3px; }
+  .hkpi .s { font-size:12px; color:var(--teal); font-weight:700; margin-top:2px; }
+
+  .link-bar { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .cta-link {
+    display:inline-block; background:var(--navy); color:#fff; text-decoration:none;
+    padding:9px 16px; border-radius:8px; font-size:13px; font-weight:700;
+  }
+  .cta-link.teal { background:var(--teal); }
+  .cta-link.ghost { background:#FAF9F5; color:var(--navy); border:1.5px solid var(--navy); }
+
+  .svg-frame {
+    background:#FCFBF8; border:1.5px solid var(--border); border-radius:12px;
+    padding:14px; overflow-x:auto;
+  }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:9px 10px; border-bottom:1px solid #EAE5DC; text-align:left; }
+  th { background:#FAF9F5; color:var(--navy); font-weight:800; font-size:12px; }
+  code {
+    font-family:Consolas,"Courier New",monospace; background:#F1EFE9;
+    border:1px solid #DFDAD0; border-radius:4px; padding:1px 5px; font-size:12px; color:var(--navy);
+  }
+  .pill-pass {
+    display:inline-block; background:#DCFCE7; color:#166534; font-weight:800;
+    font-size:11.5px; padding:2px 9px; border-radius:999px;
+  }
+  .pill-zero {
+    display:inline-block; background:#F0FDFA; color:#0F766E; border:1px solid #99F6E4;
+    font-weight:800; font-size:11.5px; padding:2px 9px; border-radius:999px;
+  }
+
+  .roi-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:20px; align-items:start; }
+  @media (max-width: 860px) { .roi-grid { grid-template-columns:1fr; } }
+  .slider-group { margin-bottom:14px; }
+  .slider-head { display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:5px; }
+  input[type="range"] { width:100%; accent-color:var(--teal); cursor:pointer; }
+  .roi-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .roi-box { background:#FAF9F5; border:1.5px solid var(--border); border-radius:10px; padding:14px; }
+  .roi-box.accent { background:#F0FDFA; border-color:#99F6E4; }
+  .roi-box .rk { font-size:11.5px; color:var(--muted); font-weight:700; }
+  .roi-box .rv { font-size:24px; font-weight:800; color:var(--navy); margin-top:4px; }
+  .roi-box.accent .rv { color:var(--teal); }
+  .roi-box .rs { font-size:11.5px; color:var(--muted); margin-top:3px; }
+
+  pre.cmd {
+    background:#0F172A; color:#E2E8F0; padding:14px 16px; border-radius:10px;
+    font-family:Consolas,"Courier New",monospace; font-size:12.5px; overflow-x:auto;
+    border-left:5px solid var(--mint); line-height:1.65; margin:10px 0;
+  }
+  .notice-direct {
+    background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:10px;
+    padding:12px 15px; font-size:13px; color:#92400E; margin-top:12px;
+  }
+  .notice-legal {
+    background:#FEF2F2; border:1.5px solid #FCA5A5; border-radius:10px;
+    padding:12px 15px; font-size:13px; color:#991B1B; font-weight:700;
+  }
+  footer {
+    text-align:center; font-size:12px; color:var(--muted); padding:8px 0 24px;
+  }
+  @media print {
+    body { background:#fff; }
+    .topbar { display:none !important; }
+    .slide { box-shadow:none; break-inside:avoid; page-break-inside:avoid; margin-bottom:14px; }
+  }
+</style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span>LocalVault AI NAS Studio v2.1</span>
+        <span class="brand-pill">UGREEN $46,000 HACKATHON</span>
+      </div>
+      <div class="nav-links">
+        <a href="#s1">01 架构</a>
+        <a href="#s2">02 基准</a>
+        <a href="#s3">03 零外联取证</a>
+        <a href="#s4">04 隐私 ROI</a>
+        <a href="#s5">05 DXP 部署</a>
+        <button id="btnLangToggle" class="btn-top teal" type="button">Switch to EN</button>
+        <button class="btn-top" type="button" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- SLIDE 1: VISION & ARCHITECTURE -->
+    <section class="slide" id="s1">
+      <div class="slide-kicker">SLIDE 01 / GRAND-PRIZE VISION &amp; AIR-GAPPED NAS ARCHITECTURE</div>
+      <h1 id="heroTitle">LocalVault AI NAS Studio v2.1：把 6 合 1 零云端泄露隐私办公套件装进绿联 NAS</h1>
+      <p class="lead" id="heroLead">
+        商业合同、个人简历、报销发票明细、财务报表与未发表论文都不该传给第三方公有云大模型。LocalVault AI NAS Studio v2.1 把 6 套确定性纯 CPU 隐私引擎装进一个不足 150 MB 内存的 ARM64/x86 Docker 容器，直接部署在绿联 UGOS Pro（DXP2800 / DXP4800 / DXP6800），SMB 拖进目录即自动处理，<strong>0 字节离开局域网</strong>。
+      </p>
+
+      <div class="hero-kpis">
+        <div class="hkpi">
+          <div class="k">云端数据上传 / Outbound Sockets</div>
+          <div class="v">0 Bytes</div>
+          <div class="s">6/6 引擎 AST + Socket 陷阱双重取证通过</div>
+        </div>
+        <div class="hkpi blue">
+          <div class="k">实测内存峰值 / GPU 需求</div>
+          <div class="v">138.9 MB</div>
+          <div class="s">0 GPU · 256MB 容器封顶 · 适配全系 DXP</div>
+        </div>
+        <div class="hkpi coral">
+          <div class="k">6 合 1 确定性引擎处理速度</div>
+          <div class="v">11.1 – 79.3 ms</div>
+          <div class="s">合同 11.1ms · 1万行报销 79.3ms · 10万行表 0.92s</div>
+        </div>
+        <div class="hkpi">
+          <div class="k">开箱即用 / MIT 开源仓库</div>
+          <div class="v">30s Deploy</div>
+          <div class="s">docker compose up -d + SMB /data/inbox</div>
+        </div>
+      </div>
+
+      <div class="svg-frame">
+        <svg viewBox="0 0 1120 338" width="100%" height="338" role="img" aria-label="LocalVault AI NAS Studio v2.1 零云端外联系统架构图">
+          <rect x="0" y="0" width="1120" height="338" fill="#FCFBF8" rx="10"/>
+          <!-- LAN Zone -->
+          <rect x="18" y="18" width="846" height="302" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="7 4"/>
+          <text x="34" y="42" font-size="13" font-weight="800" fill="#0F766E">家庭 / 企业局域网安全边界 · STRICT LOCAL LAN ZONE (LOCALVAULT_OFFLINE_ONLY=true)</text>
+
+          <!-- Left Client Box -->
+          <rect x="36" y="64" width="210" height="234" rx="10" fill="#F8F7F3" stroke="#10263E" stroke-width="2"/>
+          <text x="52" y="92" font-size="14" font-weight="800" fill="#10263E">用户终端 / Client Devices</text>
+          <text x="52" y="116" font-size="12" fill="#475569">• Web Dropzone (:8410)</text>
+          <text x="52" y="138" font-size="12" fill="#475569">• SMB 共享拖拽目录：</text>
+          <rect x="52" y="150" width="178" height="132" rx="6" fill="#FFFFFF" stroke="#DDD8CE"/>
+          <text x="62" y="170" font-size="11.5" font-family="Consolas,monospace" fill="#0F766E">/data/inbox/contracts/</text>
+          <text x="62" y="193" font-size="11.5" font-family="Consolas,monospace" fill="#1D4ED8">/data/inbox/resumes/</text>
+          <text x="62" y="216" font-size="11.5" font-family="Consolas,monospace" fill="#BE123C">/data/inbox/reimburse/</text>
+          <text x="62" y="239" font-size="11.5" font-family="Consolas,monospace" fill="#C2410C">/data/inbox/docs/</text>
+          <text x="62" y="262" font-size="11.5" font-family="Consolas,monospace" fill="#10263E">/data/inbox/tables/</text>
+
+          <!-- Arrow 1 -->
+          <line x1="248" y1="180" x2="294" y2="180" stroke="#10263E" stroke-width="2.5"/>
+          <polygon points="294,174 306,180 294,186" fill="#10263E"/>
+
+          <!-- Center UGREEN NAS Docker Box -->
+          <rect x="308" y="64" width="322" height="234" rx="10" fill="#10263E"/>
+          <text x="326" y="90" font-size="14" font-weight="800" fill="#5EEAD4">UGREEN UGOS Pro Docker Appliance</text>
+          <text x="326" y="109" font-size="11" fill="#CBD5E1">DXP2800 / 4800 / 6800 · ARM64/x86 · &lt;150MB RAM</text>
+          <rect x="326" y="120" width="286" height="23" rx="5" fill="#1E3A5F"/>
+          <text x="336" y="136" font-size="11.5" font-weight="700" fill="#FFFFFF">1. contract_audit_cn (38 Rules · 11.14 ms)</text>
+          <rect x="326" y="148" width="286" height="23" rx="5" fill="#1E3A5F"/>
+          <text x="336" y="164" font-size="11.5" font-weight="700" fill="#FFFFFF">2. resume_ats_forge (3x A4 · 18.53 ms)</text>
+          <rect x="326" y="176" width="286" height="23" rx="5" fill="#1E3A5F"/>
+          <text x="336" y="192" font-size="11.5" font-weight="700" fill="#FFFFFF">3. doc_formatter (GB/T .docx · 57.23 ms)</text>
+          <rect x="326" y="204" width="286" height="23" rx="5" fill="#1E3A5F"/>
+          <text x="336" y="220" font-size="11.5" font-weight="700" fill="#FFFFFF">4. reimburse_audit_cn (10k Rows · 79.3 ms)</text>
+          <rect x="326" y="232" width="286" height="23" rx="5" fill="#1E3A5F"/>
+          <text x="336" y="248" font-size="11.5" font-weight="700" fill="#FFFFFF">5. excel_forge (100k Rows BI · 922 ms)</text>
+          <rect x="326" y="260" width="286" height="23" rx="5" fill="#0F766E"/>
+          <text x="336" y="276" font-size="11.5" font-weight="700" fill="#FFFFFF">6. repo_pack_studio + InboxWatcher Daemon</text>
+
+          <!-- Arrow 2 -->
+          <line x1="632" y1="180" x2="668" y2="180" stroke="#0F766E" stroke-width="2.5"/>
+          <polygon points="668,174 680,180 668,186" fill="#0F766E"/>
+
+          <!-- Right Outbox -->
+          <rect x="682" y="64" width="166" height="234" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+          <text x="696" y="92" font-size="13.5" font-weight="800" fill="#0F766E">本地交付 / Outbox</text>
+          <text x="696" y="118" font-size="12" fill="#0F172A">• 规范 .docx / .xlsx</text>
+          <text x="696" y="140" font-size="12" fill="#0F172A">• 离线交互 BI 看板</text>
+          <text x="696" y="162" font-size="12" fill="#0F172A">• 3 套 A4 打印简历</text>
+          <text x="696" y="184" font-size="12" fill="#0F172A">• 合同风险批注报告</text>
+          <text x="696" y="206" font-size="12" fill="#0F172A">• 报销封面与干净CSV</text>
+          <text x="696" y="228" font-size="12" fill="#0F172A">• DELIVERY_RECEIPT</text>
+          <text x="696" y="256" font-size="11.5" font-weight="800" fill="#0F766E">SHA-256 离线验真</text>
+          <text x="696" y="276" font-size="11" font-family="Consolas,monospace" fill="#475569">verify_delivery.py</text>
+
+          <!-- Firewall Block & External Cloud -->
+          <line x1="882" y1="24" x2="882" y2="314" stroke="#DC2626" stroke-width="4" stroke-dasharray="8 6"/>
+          <rect x="898" y="88" width="204" height="184" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+          <text x="916" y="120" font-size="14" font-weight="800" fill="#991B1B">公有云 / External Cloud</text>
+          <text x="916" y="150" font-size="12.5" font-weight="800" fill="#DC2626">✕ 0 Outbound Sockets</text>
+          <text x="916" y="176" font-size="12" fill="#7F1D1D">• 0 外部 LLM API 调用</text>
+          <text x="916" y="200" font-size="12" fill="#7F1D1D">• 0 遥测 / 0 账号上报</text>
+          <text x="916" y="224" font-size="12" fill="#7F1D1D">• 0 第三方 CDN 外链</text>
+          <text x="916" y="252" font-size="11.5" font-weight="700" fill="#991B1B">物理断网照常 100% 运行</text>
+        </svg>
+      </div>
+
+      <div class="link-bar">
+        <a class="cta-link teal" href="https://github.com/233333hi/localvault-ai-nas" target="_blank" rel="noopener">GitHub MIT 开源仓库 (localvault-ai-nas) →</a>
+        <a class="cta-link" href="https://caliperdev.site/cn-tools/index.html" target="_blank" rel="noopener">在线零上传 6 合 1 免费工具箱 (caliperdev.site) →</a>
+        <a class="cta-link ghost" href="https://afdian.com/a/quantforge" target="_blank" rel="noopener">商业离线企业包 (爱发电 · 国内直连)</a>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BENCHMARKS -->
+    <section class="slide" id="s2">
+      <div class="slide-kicker">SLIDE 02 / VERIFIED CPU-ONLY LATENCY &amp; RAM BENCHMARKS</div>
+      <h2 id="benchTitle">无 GPU 纯 CPU 实测性能基准（全量可复现）</h2>
+      <p class="lead">
+        不同于动辄需要 8GB+ 显存或按云端 Token 计费的大模型封装，LocalVault AI NAS Studio v2.1 基于确定性规则、纯标准库 OOXML 解析与向量化清洗，在入门级绿联 DXP2800 (Intel N100) 与 ARM64 机型上均可毫秒级响应。
+      </p>
+      <div class="svg-frame">
+        <svg viewBox="0 0 1120 308" width="100%" height="308" role="img" aria-label="LocalVault 6 大引擎纯 CPU 延迟与内存实测柱状图">
+          <rect x="0" y="0" width="1120" height="308" fill="#FCFBF8" rx="8"/>
+          <text x="20" y="28" font-size="14" font-weight="800" fill="#10263E">单次任务 CPU 处理耗时（毫秒 ms，越低越快）</text>
+          <text x="640" y="28" font-size="14" font-weight="800" fill="#10263E">内存占用 vs Docker 256MB 上限</text>
+          <line x1="612" y1="16" x2="612" y2="292" stroke="#DDD8CE" stroke-dasharray="4 4"/>
+
+          <!-- Bar 1 -->
+          <text x="20" y="64" font-size="12.5" font-weight="700" fill="#0F172A">contract_audit_cn (38规则 .docx)</text>
+          <rect x="268" y="48" width="240" height="22" rx="5" fill="#ECE8DF"/>
+          <rect x="268" y="48" width="22" height="22" rx="5" fill="#0F766E"/>
+          <text x="518" y="64" font-size="13" font-weight="800" fill="#0F766E">11.14 ms</text>
+
+          <!-- Bar 2 -->
+          <text x="20" y="106" font-size="12.5" font-weight="700" fill="#0F172A">resume_ats_forge (ATS + 3套A4)</text>
+          <rect x="268" y="90" width="240" height="22" rx="5" fill="#ECE8DF"/>
+          <rect x="268" y="90" width="36" height="22" rx="5" fill="#1D4ED8"/>
+          <text x="518" y="106" font-size="13" font-weight="800" fill="#1D4ED8">18.53 ms</text>
+
+          <!-- Bar 3 -->
+          <text x="20" y="148" font-size="12.5" font-weight="700" fill="#0F172A">repo_pack_studio (脱敏+SHA256)</text>
+          <rect x="268" y="132" width="240" height="22" rx="5" fill="#ECE8DF"/>
+          <rect x="268" y="132" width="50" height="22" rx="5" fill="#0F766E"/>
+          <text x="518" y="148" font-size="13" font-weight="800" fill="#0F766E">26.82 ms</text>
+
+          <!-- Bar 4 -->
+          <text x="20" y="190" font-size="12.5" font-weight="700" fill="#0F172A">doc_formatter (国标三线表 46→96)</text>
+          <rect x="268" y="174" width="240" height="22" rx="5" fill="#ECE8DF"/>
+          <rect x="268" y="174" width="90" height="22" rx="5" fill="#B45309"/>
+          <text x="518" y="190" font-size="13" font-weight="800" fill="#B45309">57.23 ms</text>
+
+          <!-- Bar 5 -->
+          <text x="20" y="232" font-size="12.5" font-weight="700" fill="#0F172A">reimburse_audit_cn (10,000行核对)</text>
+          <rect x="268" y="216" width="240" height="22" rx="5" fill="#ECE8DF"/>
+          <rect x="268" y="216" width="112" height="22" rx="5" fill="#BE123C"/>
+          <text x="518" y="232" font-size="13" font-weight="800" fill="#BE123C">79.26 ms</text>
+
+          <!-- Bar 6 -->
+          <text x="20" y="274" font-size="12.5" font-weight="700" fill="#0F172A">excel_forge (100,050行 + BI看板)</text>
+          <rect x="268" y="258" width="240" height="22" rx="5" fill="#ECE8DF"/>
+          <rect x="268" y="258" width="222" height="22" rx="5" fill="#C2410C"/>
+          <text x="518" y="274" font-size="13" font-weight="800" fill="#C2410C">922.0 ms</text>
+
+          <!-- RAM Bars -->
+          <text x="640" y="76" font-size="12.5" font-weight="700" fill="#0F172A">Docker 容器硬上限 (mem_limit)</text>
+          <rect x="640" y="88" width="380" height="26" rx="6" fill="#ECE8DF"/>
+          <rect x="640" y="88" width="380" height="26" rx="6" fill="#10263E" opacity="0.22"/>
+          <text x="1030" y="106" font-size="13" font-weight="800" fill="#10263E">256 MB</text>
+
+          <text x="640" y="150" font-size="12.5" font-weight="700" fill="#0F172A">LocalVault v2.1 20单并发实测峰值 RSS</text>
+          <rect x="640" y="162" width="380" height="26" rx="6" fill="#ECE8DF"/>
+          <rect x="640" y="162" width="206" height="26" rx="6" fill="#0F766E"/>
+          <text x="1030" y="180" font-size="13" font-weight="800" fill="#0F766E">138.9 MB</text>
+
+          <text x="640" y="224" font-size="12" fill="#475569">• 10,000 行报销查重与价税复核：79.26 ms（纯标准库，126k 行/秒）</text>
+          <text x="640" y="248" font-size="12" fill="#475569">• 100k 行脏表清洗吞吐：108,514 行/秒 · 0 GPU · 无需下载外部模型</text>
+          <text x="640" y="272" font-size="12" fill="#475569">• 独立隔离测试：64/64 自动化用例全量通过（含无头 Edge 验证）</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ZERO-CLOUD-EGRESS FORENSIC PROOF -->
+    <section class="slide" id="s3">
+      <div class="slide-kicker">SLIDE 03 / ZERO-CLOUD-EGRESS FORENSIC AUDIT PROOF (ZERO_EGRESS_AUDIT.JSON)</div>
+      <h2 id="forensicTitle">可复现「零云端外联」双重法医级取证报告</h2>
+      <p class="lead">
+        不靠口头说「本地离线」，评委直接运行 <code>python verify_zero_egress.py</code>，脚本在 <strong>497 ms</strong> 内即可复现两层验证：
+        (1) 全量 4,900 行核心引擎源码的 Python AST 静态网络导入审计；(2) Monkeypatch 拦截 <code>socket.connect</code> / <code>socket.create_connection</code> / <code>urllib.request.urlopen</code> / <code>http.client</code> 并先用合成外联探针验证陷阱有效（<code>trap_canary_verified: true</code>），随后在激活的陷阱下真实跑通全部 6 套引擎。
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>引擎模块 (Engine)</th>
+              <th>静态 AST 网络库导入</th>
+              <th>运行时外联 Socket 次数</th>
+              <th>实测输出验证</th>
+              <th>审计状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>doc_formatter.py</code> (1,029 LOC)</td>
+              <td><span class="pill-zero">0 imports</span></td>
+              <td><span class="pill-zero">0 sockets</span></td>
+              <td>GB/T 7713/7714 论文排版 46 → 96 分</td>
+              <td><span class="pill-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <td><code>excel_forge.py</code> (910 LOC)</td>
+              <td><span class="pill-zero">0 imports</span></td>
+              <td><span class="pill-zero">0 sockets</span></td>
+              <td>2,050 → 2,000 行清洗 + 4表 Excel + BI 看板</td>
+              <td><span class="pill-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <td><code>resume_ats_forge.py</code> (601 LOC)</td>
+              <td><span class="pill-zero">0 imports</span></td>
+              <td><span class="pill-zero">0 sockets</span></td>
+              <td>ATS 96/100 诊断 + 3 套 A4 打印模板</td>
+              <td><span class="pill-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <td><code>contract_audit_cn.py</code> (1,007 LOC)</td>
+              <td><span class="pill-zero">0 imports</span></td>
+              <td><span class="pill-zero">0 sockets</span></td>
+              <td>38 条风险规则检出 23 项高危条款（0 误报）</td>
+              <td><span class="pill-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <td><code>reimburse_audit_cn.py</code> (908 LOC)</td>
+              <td><span class="pill-zero">0 imports</span></td>
+              <td><span class="pill-zero">0 sockets</span></td>
+              <td>7 笔样例 ¥1,829.50 查出重复票 1 组 / 税差 1 笔 / 超标 2 笔</td>
+              <td><span class="pill-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <td><code>repo_pack_studio.py</code> (445 LOC)</td>
+              <td><span class="pill-zero">0 imports</span></td>
+              <td><span class="pill-zero">0 sockets</span></td>
+              <td>脱敏扫描 + SHA-256 清单 + 离线验真 ZIP</td>
+              <td><span class="pill-pass">PASSED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: INTERACTIVE PRIVACY & ROI CALCULATOR -->
+    <section class="slide" id="s4">
+      <div class="slide-kicker">SLIDE 04 / INTERACTIVE ENTERPRISE &amp; FAMILY PRIVACY ROI CALCULATOR</div>
+      <h2 id="roiTitle">交互式测算：绿联 AI NAS 本地化部署 vs 公有云 SaaS 订阅成本</h2>
+      <p class="lead">拖动滑块即时估算团队或家庭通过 UGREEN DXP NAS 部署 LocalVault 后每年节省的云端工具订阅费，以及留在局域网内的机密文档总量。</p>
+
+      <div class="roi-grid">
+        <div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="sliderUsers">团队 / 家庭使用人数 (Active Users)</label>
+              <span id="valUsers">10 人</span>
+            </div>
+            <input id="sliderUsers" type="range" min="1" max="50" step="1" value="10">
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="sliderDocs">每人每月处理的敏感文档/合同/表格/简历数</label>
+              <span id="valDocs">20 份/月</span>
+            </div>
+            <input id="sliderDocs" type="range" min="5" max="100" step="5" value="20">
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="sliderSaasFee">替代的公有云 AI / 排版 / 文档 SaaS 人均月费</label>
+              <span id="valSaasFee">¥140 /人/月</span>
+            </div>
+            <input id="sliderSaasFee" type="range" min="60" max="300" step="10" value="140">
+          </div>
+          <div style="font-size:12px;color:var(--muted);background:#FAF9F5;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            注：按绿联 DXP2800 / DXP4800 一次性硬件参考价 ¥2,599 测算回本周期；LocalVault 核心开源版为 MIT 协议，$0/月持续 API 费用。
+          </div>
+        </div>
+
+        <div class="roi-cards">
+          <div class="roi-box accent">
+            <div class="rk">每年节省云端订阅费 (CNY)</div>
+            <div class="rv" id="roiAnnualCny">¥16,800</div>
+            <div class="rs" id="roiAnnualUsd">约合 $2,333 USD / 年</div>
+          </div>
+          <div class="roi-box">
+            <div class="rk">绿联 DXP NAS 硬件回本周期</div>
+            <div class="rv" id="roiPaybackMonths">1.9 个月</div>
+            <div class="rs">之后常年 $0 云端订阅成本</div>
+          </div>
+          <div class="roi-box">
+            <div class="rk">年度受保护零上传机密文件</div>
+            <div class="rv" id="roiDocsProtected">2,400 份/年</div>
+            <div class="rs">0 字节流向公有云大模型</div>
+          </div>
+          <div class="roi-box accent">
+            <div class="rk">云端数据泄露暴露面</div>
+            <div class="rv">0.0%</div>
+            <div class="rs">LOCALVAULT_OFFLINE_ONLY=true</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: UGREEN DXP DEPLOYMENT & #160 DOMESTIC DIRECT -->
+    <section class="slide" id="s5">
+      <div class="slide-kicker">SLIDE 05 / EXACT UGREEN DXP2800 · DXP4800 · DXP6800 DEPLOYMENT &amp; DOMESTIC-DIRECT GUIDE</div>
+      <h2 id="deployTitle">绿联 UGOS Pro 全系 DXP 机型 30 秒 Docker 一键部署指南</h2>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px;color:var(--navy);">1. 硬件适配清单（无需独显）</h3>
+          <table>
+            <thead><tr><th>绿联机型</th><th>架构 / 内存</th><th>推荐配置</th></tr></thead>
+            <tbody>
+              <tr><td><strong>UGREEN DXP2800</strong></td><td>Intel N100 (x86_64)</td><td>256MB Docker 封顶 · 流畅运行 6 引擎</td></tr>
+              <tr><td><strong>UGREEN DXP4800 / Plus</strong></td><td>Intel N100 / 8505</td><td>4 并发 SMB 自动监控 · 团队 10 席位</td></tr>
+              <tr><td><strong>UGREEN DXP6800 Pro</strong></td><td>Intel Core i5-1235U</td><td>企业级内网不限席位 · 20单 1.47s 批处理</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px;color:var(--navy);">2. 三步启动（SSH 或 UGOS Pro Docker 界面）</h3>
+          <pre class="cmd">git clone https://github.com/233333hi/localvault-ai-nas.git
+cd localvault-ai-nas
+docker compose up -d</pre>
+          <div style="font-size:12.5px;color:var(--muted);">
+            启动后访问 <code>http://&lt;NAS内网IP&gt;:8410</code> 即可进入 6 合 1 零上传 Web 工作台，或将 <code>./nas_data/inbox</code> 挂载为局域网 SMB 盘直接拖入文档与报销 CSV。
+          </div>
+        </div>
+      </div>
+
+      <div class="notice-direct">
+        <strong>国内直连镜像加速与合规网络说明（Domestic Direct Routing #160）：</strong>
+        中国大陆绿联 NAS 用户访问 <strong>绿联云 (<code>ugreen.com</code>)、爱发电 (<code>afdian.com</code>)、闲鱼/小红书</strong> 以及在 UGOS Pro Docker 管理器配置国内合规镜像加速源拉取 <code>python:3.12-slim</code> 基础镜像时，请务必保持<strong>国内直连网络（关闭或绕过海外代理 / <code>DIRECT</code>）</strong>，避免拉取超时、TLS 异常或触发平台风控；镜像就绪后全程断网即可 100% 离线运行。
+      </div>
+
+      <div class="notice-legal" style="margin-top:12px;">
+        合同风险离线体检免责声明：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。<br>
+        报销单与发票核对合规说明：仅作本地离线表格整理、价税算术校验与重复票号提醒，不联网查验税务局发票真伪，不构成税务认证或法定报销凭证。
+      </div>
+    </section>
+
+    <footer>
+      LocalVault AI NAS Studio v2.1 · MIT License · Repository: https://github.com/233333hi/localvault-ai-nas · Live Free 6-Tool Hub: https://caliperdev.site/cn-tools/index.html
+    </footer>
+  </main>
+
+<script>
+(function () {
+  let lang = "zh";
+  const COPY = {
+    zh: {
+      btn: "Switch to EN",
+      heroTitle: "LocalVault AI NAS Studio v2.1：把 6 合 1 零云端泄露隐私办公套件装进绿联 NAS",
+      benchTitle: "无 GPU 纯 CPU 实测性能基准（全量可复现）",
+      forensicTitle: "可复现「零云端外联」双重法医级取证报告",
+      roiTitle: "交互式测算：绿联 AI NAS 本地化部署 vs 公有云 SaaS 订阅成本",
+      deployTitle: "绿联 UGOS Pro 全系 DXP 机型 30 秒 Docker 一键部署指南"
+    },
+    en: {
+      btn: "切换中文",
+      heroTitle: "LocalVault AI NAS Studio v2.1: 6-in-1 Zero-Cloud-Leak Privacy Appliance for UGREEN NAS",
+      benchTitle: "Verified Zero-GPU CPU-Only Latency & Memory Benchmarks",
+      forensicTitle: "Reproducible Dual-Layer Zero-Cloud-Egress Forensic Proof",
+      roiTitle: "Interactive Privacy & Cloud-SaaS Cost Savings ROI Calculator",
+      deployTitle: "30-Second UGREEN DXP2800 / DXP4800 / DXP6800 Docker Deployment Guide"
+    }
+  };
+
+  function updateROI() {
+    const users = Number(document.getElementById("sliderUsers").value) || 1;
+    const docsPerUser = Number(document.getElementById("sliderDocs").value) || 5;
+    const feePerUser = Number(document.getElementById("sliderSaasFee").value) || 60;
+
+    const annualCny = users * feePerUser * 12;
+    const annualUsd = Math.round(annualCny / 7.2);
+    const docsAnnual = users * docsPerUser * 12;
+    const hardwareCny = 2599;
+    const paybackMonths = Math.max(0.1, hardwareCny / Math.max(1, users * feePerUser));
+
+    document.getElementById("valUsers").textContent = users + " 人";
+    document.getElementById("valDocs").textContent = docsPerUser + " 份/月";
+    document.getElementById("valSaasFee").textContent = "¥" + feePerUser + " /人/月";
+    document.getElementById("roiAnnualCny").textContent = "¥" + annualCny.toLocaleString("zh-CN");
+    document.getElementById("roiAnnualUsd").textContent = "约合 $" + annualUsd.toLocaleString("en-US") + " USD / 年";
+    document.getElementById("roiPaybackMonths").textContent = paybackMonths.toFixed(1) + " 个月";
+    document.getElementById("roiDocsProtected").textContent = docsAnnual.toLocaleString("zh-CN") + " 份/年";
+    return { annualCny: annualCny, annualUsd: annualUsd, docsAnnual: docsAnnual, paybackMonths: Number(paybackMonths.toFixed(1)) };
+  }
+
+  document.getElementById("btnLangToggle").addEventListener("click", function () {
+    lang = lang === "zh" ? "en" : "zh";
+    const c = COPY[lang];
+    document.getElementById("btnLangToggle").textContent = c.btn;
+    document.getElementById("heroTitle").textContent = c.heroTitle;
+    document.getElementById("benchTitle").textContent = c.benchTitle;
+    document.getElementById("forensicTitle").textContent = c.forensicTitle;
+    document.getElementById("roiTitle").textContent = c.roiTitle;
+    document.getElementById("deployTitle").textContent = c.deployTitle;
+  });
+
+  ["sliderUsers", "sliderDocs", "sliderSaasFee"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateROI);
+  });
+
+  window.__updateROI = updateROI;
+  updateROI();
+})();
+</script>
+</body>
+</html>

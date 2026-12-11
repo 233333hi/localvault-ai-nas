@@ -1,0 +1,98 @@
+# LocalVault AI NAS Studio v2.1
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-10263E.svg)](#quick-start)
+[![RAM < 150 MB](https://img.shields.io/badge/Peak%20RSS-%3C150%20MB-C2410C.svg)](#verified-benchmarks)
+[![Zero Cloud Uploads](https://img.shields.io/badge/Cloud%20Uploads-0%20Bytes-059669.svg)](#privacy-architecture)
+
+> **Nobody should upload private employment contracts, resumes, reimbursement invoices, financial spreadsheets, or unpublished theses to third-party cloud LLMs.**  
+> **LocalVault AI NAS Studio v2.1** packs **6 deterministic, CPU-only privacy engines** into one lightweight ARM64/x86 Docker appliance for **UGREEN UGOS Pro NAS** (`< 150 MB` RAM, zero GPU required, `LOCALVAULT_OFFLINE_ONLY=true`, **`0` bytes leaving your LAN**).
+
+**在线零上传免费体验版（无需安装，浏览器直接离线运行 6 合 1 工具箱）**：  
+👉 **[https://caliperdev.site/cn-tools/index.html](https://caliperdev.site/cn-tools/index.html)**
+
+<p align="center">
+  <img src="docs/assets/05_xhs_local_privacy_nas.png" alt="LocalVault AI NAS Privacy Overview" width="32%" />
+  <img src="docs/assets/09_xhs_contract_traps_audit.png" alt="38-Rule Offline Contract Risk Audit" width="32%" />
+  <img src="docs/assets/10_xhs_4tools_privacy_hub.png" alt="Zero-Upload Local Privacy Hub" width="32%" />
+</p>
+
+---
+
+## 6-in-1 Zero-Cloud-Leak Privacy Engines
+
+| # | Engine | Input Formats | Measured Speed | Real-World Output |
+|---|---|---|---|---|
+| 1 | **`contract-audit-cn`** | `.md` / `.txt` / `.docx` | **`11.14 ms`** | 38 Chinese contract risk rules across 6 categories + balanced redline suggestions + printable HTML report (`0` trap vs `100` fair separation, `0` false positives) |
+| 2 | **`resume-ats-forge`** | `.md` / `.txt` / `.json` + JD | **`18.53 ms`** | ATS match score (`>=85` strong vs `<45` weak) + missing JD skills + STAR quantification audit + **3 print-ready `@page A4` templates** |
+| 3 | **`doc-formatter`** | `.md` / `.txt` / `.docx` | **`57.23 ms`** | GB/T 7713/7714 thesis & GB/T 9704 engineering `.docx` repair (`46 -> 96` score), OOXML three-line tables, dynamic `PAGE/NUMPAGES`, HTML preview & QC cert |
+| 4 | **`reimburse-audit-cn`** | `.csv` / `.tsv` | **`79.26 ms`** (10k rows) | Pure-stdlib batch reimbursement & invoice reconciliation: exact `±¥0.02` VAT check (`0/1/3/6/9/13%`), normalized duplicate invoice detection, category budget caps, UTF-8 BOM CSV + printable A4 cover with Chinese financial uppercase |
+| 5 | **`excel-forge`** | `.csv` / `.tsv` / `.xlsx` | **`922.0 ms`** (100k rows) | Vectorized cleaning & dedup (`108,514 rows/s`), IQR + MAD anomaly audit, 4-sheet `.xlsx` with native charts + zero-CDN offline BI HTML dashboard |
+| 6 | **`InboxWatcher` + Private Digest** | SMB `/data/inbox` | **`< 1.0 s`** | Automatic SMB drop-folder routing (`/data/inbox/{contracts,resumes,reimburse,docs,tables}` + filename/header auto-detection) -> `/data/outbox` + atomic archive to `/data/processed` |
+
+> **合规免责声明（Mandatory Disclaimers）**：  
+> - 合同体检：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。  
+> - 报销核对：本工具仅作本地离线表格整理、价税算术校验与重复票号提醒，不联网查验税务局发票真伪，不构成税务认证或法定报销凭证。
+
+---
+
+## Quick Start (UGREEN UGOS Pro / Any Docker Host / Local Python)
+
+### Option A: One-Command Docker Compose (UGREEN UGOS Pro ARM64 & x86_64)
+
+```bash
+git clone https://github.com/233333hi/localvault-ai-nas.git
+cd localvault-ai-nas
+docker compose up -d
+```
+
+Open **`http://<your-nas-ip>:8410`** in any browser on your LAN, or mount `./nas_data/inbox` over SMB and drag files directly into:
+- `inbox/contracts/` (or any `.docx`/`.md` with `合同`/`协议`/`contract` in its name) -> **38-Rule Contract Audit**
+- `inbox/resumes/` (or any `.md`/`.json` with `简历`/`resume`) -> **ATS Diagnosis + 3 A4 Templates**
+- `inbox/reimburse/` (or any `.csv`/`.tsv` with `报销`/`发票`/`reimburse` or invoice columns) -> **10k-Row Reimbursement & Invoice Reconciliation**
+- `inbox/tables/` (or other `.csv`/`.tsv`/`.xlsx`) -> **Dirty Table Cleaning + Offline BI Dashboard**
+- `inbox/docs/` (or other `.md`/`.docx`) -> **GB-Standard Thesis / Engineering `.docx` Formatting**
+
+### Option B: Pure Python Local Run (Windows / macOS / Linux)
+
+```bash
+pip install -r requirements.txt
+python -m localvault.nas_app --host 127.0.0.1 --port 8410 --data-root ./nas_data
+```
+
+### Verify Locally with Zero-Mock E2E Tests
+
+```bash
+pip install pytest
+pytest -v tests/test_localvault_standalone.py
+```
+
+---
+
+## Verified Benchmarks
+
+- **Contract Risk Audit (38 rules, pure-stdlib OOXML `.docx`)**: `11.14–12.75 ms`, `0` trap vs `100` fair (`0` false positives)
+- **Resume ATS + 3 A4 Print Templates**: `18.53 ms`, `>=85` strong vs `<45` weak
+- **GB Academic/Engineering `.docx` Formatting**: `57.23 ms`, quality score `46 -> 96`
+- **10,000-Row Batch Reimbursement & Invoice Audit (pure stdlib)**: **`79.26 ms`** (`126k rows/s`)
+- **100,050-Row Dirty Spreadsheet + BI HTML**: `922.0 ms` (`108,514 rows/s`)
+- **Zero-Cloud-Egress Forensic Proof**: **`6/6` engines**, `0` network imports across `4,900` LOC, `0` outbound sockets (`docs/ZERO_EGRESS_AUDIT.json`)
+- **Peak Process RSS**: **`< 150 MB`** (`mem_limit: 256m` Docker cap, `0` GPU required, `0` cloud uploads)
+
+---
+
+## Enterprise Offline Packs & Commercial Support (国内直连提示)
+
+<p align="center">
+  <img src="docs/assets/03_afdian_enterprise_499_999.png" alt="Team and Enterprise Offline Packs" width="88%" />
+</p>
+
+- **Free Browser 6-Tool Hub (Zero Upload)**: [https://caliperdev.site/cn-tools/index.html](https://caliperdev.site/cn-tools/index.html)
+- **Commercial Source Packs, VIP Annual & Enterprise Private Editions (`¥19.9` – `¥999`)**: [https://afdian.com/a/quantforge](https://afdian.com/a/quantforge)
+- **国内访问直连提示（Domestic Direct Routing）**：访问爱发电（`afdian.com`）、绿联云（`ugreen.com`）、闲鱼/小红书/知乎及企业内网推送（飞书/钉钉/企微）时，请务必使用**国内直连网络（关闭或绕过海外代理 / `DIRECT`）**，避免触发风控或 TLS 异常。
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). See [SUBMISSION_CN_EN.md](SUBMISSION_CN_EN.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [docs/JUDGE_PITCH_DECK.html](docs/JUDGE_PITCH_DECK.html) for full UGREEN AI NAS Hackathon documentation.

@@ -59,11 +59,12 @@ class TestLocalVaultStandalone(unittest.TestCase):
         code, body, hdrs = _req(f"{self.base_url}/health")
         self.assertEqual(code, 200)
         h = json.loads(body.decode("utf-8"))
-        self.assertEqual(h["version"], "2.3.0")
-        self.assertEqual(len(h["engines"]), 8)
+        self.assertEqual(h["version"], "2.4.0")
+        self.assertEqual(len(h["engines"]), 9)
         self.assertIn("reimburse-audit-cn", h["engines"])
         self.assertIn("privacy-redact-cn", h["engines"])
         self.assertIn("bonus-tax-batch-cn", h["engines"])
+        self.assertIn("freelance-quote-batch-cn", h["engines"])
         self.assertEqual(h["privacy_mode"], "AIRGAPPED_OFFLINE_ONLY")
         self.assertEqual(h["cloud_uploads"], 0)
         self.assertTrue(h["watcher_running"])
@@ -203,7 +204,24 @@ class TestLocalVaultStandalone(unittest.TestCase):
         self.assertEqual(r7["engine_detail"]["employee_count"], 12)
         self.assertEqual(r7["engine_detail"]["trapped_employee_count"], 7)
 
-        # 8. Security guards: 403 traversal, 400 disallowed ext
+        # 8. Freelance Quote & Labor Tax Batch (.csv)
+        c8, b8, _ = _req(
+            f"{self.base_url}/api/process",
+            method="POST",
+            data=json.dumps({
+                "service": "freelance_quote_batch",
+                "filename": "studio_quotes.csv",
+                "content_text": (samples / "sample_freelance_batch_cn.csv").read_text(encoding="utf-8"),
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(c8, 200)
+        r8 = json.loads(b8.decode("utf-8"))
+        self.assertEqual(r8["engine"], "freelance-quote-batch-cn")
+        self.assertEqual(r8["engine_detail"]["project_count"], 10)
+        self.assertEqual(r8["engine_detail"]["total_withhold_tax_cny"], 54780.0)
+
+        # 9. Security guards: 403 traversal, 400 disallowed ext
         c_trav, _, _ = _req(f"{self.base_url}/files/..%2Fstate%2Fnas_jobs.db")
         self.assertEqual(c_trav, 403)
         c_ext, _, _ = _req(
@@ -221,20 +239,23 @@ class TestLocalVaultStandalone(unittest.TestCase):
         f_rei = self.data_root / "inbox" / "reimburse" / "dec_expenses.csv"
         f_red = self.data_root / "inbox" / "redact" / "client_brief.md"
         f_bon = self.data_root / "inbox" / "bonus_tax" / "q4_payroll.csv"
+        f_quo = self.data_root / "inbox" / "quote" / "agency_settle.csv"
         f_con.write_text((samples / "sample_contract_fair_zh.md").read_text(encoding="utf-8"), encoding="utf-8")
         f_res.write_text((samples / "sample_resume_zh.md").read_text(encoding="utf-8"), encoding="utf-8")
         f_rei.write_text((samples / "messy_reimburse_batch.csv").read_text(encoding="utf-8"), encoding="utf-8")
         f_red.write_text((samples / "sample_redact_doc_zh.md").read_text(encoding="utf-8"), encoding="utf-8")
         f_bon.write_text((samples / "sample_payroll_bonus_cn.csv").read_text(encoding="utf-8"), encoding="utf-8")
+        f_quo.write_text((samples / "sample_freelance_batch_cn.csv").read_text(encoding="utf-8"), encoding="utf-8")
 
         deadline = time.time() + 5.0
-        while (f_con.exists() or f_res.exists() or f_rei.exists() or f_red.exists() or f_bon.exists()) and time.time() < deadline:
+        while (f_con.exists() or f_res.exists() or f_rei.exists() or f_red.exists() or f_bon.exists() or f_quo.exists()) and time.time() < deadline:
             time.sleep(0.15)
         self.assertFalse(f_con.exists())
         self.assertFalse(f_res.exists())
         self.assertFalse(f_rei.exists())
         self.assertFalse(f_red.exists())
         self.assertFalse(f_bon.exists())
+        self.assertFalse(f_quo.exists())
 
         _, raw_jobs, _ = _req(f"{self.base_url}/api/jobs")
         jobs = json.loads(raw_jobs.decode("utf-8"))["jobs"]
@@ -244,6 +265,7 @@ class TestLocalVaultStandalone(unittest.TestCase):
         self.assertEqual(by_name["dec_expenses.csv"]["engine"], "reimburse-audit-cn")
         self.assertEqual(by_name["client_brief.md"]["engine"], "privacy-redact-cn")
         self.assertEqual(by_name["q4_payroll.csv"]["engine"], "bonus-tax-batch-cn")
+        self.assertEqual(by_name["agency_settle.csv"]["engine"], "freelance-quote-batch-cn")
 
         dl_c, dl_b, _ = _req(f"{self.base_url}{by_name['candidate_resume.md']['download_url']}")
         self.assertEqual(dl_c, 200)

@@ -1,14 +1,14 @@
-# LocalVault AI NAS Studio v2.3
+# LocalVault AI NAS Studio v2.4
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-10263E.svg)](#quick-start)
 [![RAM < 150 MB](https://img.shields.io/badge/Peak%20RSS-%3C150%20MB-C2410C.svg)](#verified-benchmarks)
 [![Zero Cloud Uploads](https://img.shields.io/badge/Cloud%20Uploads-0%20Bytes-059669.svg)](#privacy-architecture)
 
-> **Nobody should upload private employment contracts, resumes, reimbursement invoices, payroll bonus tables, raw LLM prompts, financial spreadsheets, or unpublished theses to third-party cloud services.**  
-> **LocalVault AI NAS Studio v2.3** packs **8 deterministic, CPU-only privacy engines** into one lightweight ARM64/x86 Docker appliance for **UGREEN UGOS Pro NAS** (`< 150 MB` RAM, zero GPU required, `LOCALVAULT_OFFLINE_ONLY=true`, **`0` bytes leaving your LAN**).
+> **Nobody should upload private employment contracts, resumes, reimbursement invoices, payroll bonus tables, contractor labor-tax ledgers, raw LLM prompts, financial spreadsheets, or unpublished theses to third-party cloud services.**  
+> **LocalVault AI NAS Studio v2.4** packs **9 deterministic, CPU-only privacy engines** into one lightweight ARM64/x86 Docker appliance for **UGREEN UGOS Pro NAS** (`< 150 MB` RAM, zero GPU required, `LOCALVAULT_OFFLINE_ONLY=true`, **`0` bytes leaving your LAN**).
 
-**在线零上传免费体验版（无需安装，浏览器直接离线运行 9 合 1 工具箱）**：  
+**在线零上传免费体验版（无需安装，浏览器直接离线运行 10 合 1 工具箱）**：  
 👉 **[https://caliperdev.site/cn-tools/index.html](https://caliperdev.site/cn-tools/index.html)**
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 ---
 
-## 8-in-1 Zero-Cloud-Leak Privacy Engines
+## 9-in-1 Zero-Cloud-Leak Privacy Engines
 
 | # | Engine | Input Formats | Measured Speed | Real-World Output |
 |---|---|---|---|---|
@@ -29,13 +29,15 @@
 | 4 | **`doc-formatter`** | `.md` / `.txt` / `.docx` | **`57.23 ms`** | GB/T 7713/7714 thesis & GB/T 9704 engineering `.docx` repair (`46 -> 96` score), OOXML three-line tables, dynamic `PAGE/NUMPAGES`, HTML preview & QC cert |
 | 5 | **`reimburse-audit-cn`** | `.csv` / `.tsv` | **`79.26 ms`** (10k rows) | Pure-stdlib batch reimbursement & invoice reconciliation: exact `±¥0.02` VAT check (`0/1/3/6/9/13%`), normalized duplicate invoice detection, category budget caps, UTF-8 BOM CSV + printable A4 cover with Chinese financial uppercase |
 | 6 | **`bonus-tax-batch-cn`** | `.csv` / `.tsv` | **`55.2 ms`** (5k employees) | Pure-stdlib PRC 2026 payroll annual bonus optimizer: standalone vs merged vs exact global optimal split `(B_standalone*, B_merged*)` + 6 official cliff trap-zone warnings + UTF-8 BOM CSV & printable A4 HR/finance summary report |
-| 7 | **`excel-forge`** | `.csv` / `.tsv` / `.xlsx` | **`922.0 ms`** (100k rows) | Vectorized cleaning & dedup (`108,514 rows/s`), IQR + MAD anomaly audit, 4-sheet `.xlsx` with native charts + zero-CDN offline BI HTML dashboard |
-| 8 | **`InboxWatcher` + Private Digest** | SMB `/data/inbox` | **`< 1.0 s`** | Automatic SMB drop-folder routing (`/data/inbox/{contracts,resumes,reimburse,redact,bonus_tax,docs,tables}` + filename/header auto-detection) -> `/data/outbox` + atomic archive to `/data/processed` |
+| 7 | **`freelance-quote-batch-cn`** | `.csv` / `.tsv` | **`62.10 ms`** (5k rows) | Pure-stdlib studio/agency contractor quotation & PRC 劳务报酬 withholding vs annual comprehensive settlement engine: exact 0/20/30/40% withholding, annual refund/owe delta, 30%/40%/30% milestones, RMB uppercase, UTF-8 BOM CSV & printable A4 report |
+| 8 | **`excel-forge`** | `.csv` / `.tsv` / `.xlsx` | **`922.0 ms`** (100k rows) | Vectorized cleaning & dedup (`108,514 rows/s`), IQR + MAD anomaly audit, 4-sheet `.xlsx` with native charts + zero-CDN offline BI HTML dashboard |
+| 9 | **`InboxWatcher` + Private Digest** | SMB `/data/inbox` | **`< 1.0 s`** | Automatic SMB drop-folder routing (`/data/inbox/{contracts,resumes,reimburse,redact,bonus_tax,quote,docs,tables}` + filename/header auto-detection) -> `/data/outbox` + atomic archive to `/data/processed` |
 
 > **合规免责声明（Mandatory Disclaimers）**：  
 > - 合同体检：本工具仅基于公开常见条款模式进行自动化风险标注与阅读辅助，不构成正式法律意见；重大金额签约前请咨询执业律师。  
 > - 报销核对：本工具仅作本地离线表格整理、价税算术校验与重复票号提醒，不联网查验税务局发票真伪，不构成税务认证或法定报销凭证。  
-> - 年终奖试算：本工具依据公开个税速算扣除表做本地试算，不构成正式税务筹划或申报意见，实际扣缴以自然人电子税务局 / 个税 App 为准。
+> - 年终奖试算：本工具依据公开个税速算扣除表做本地试算，不构成正式税务筹划或申报意见，实际扣缴以自然人电子税务局 / 个税 App 为准。  
+> - 外包报价与劳务试算：本工具仅按公开劳务报酬预扣率与常见外包排期模板做本地试算与文档排版，不构成正式税务或法律意见；大额签约与纳税申报请以自然人电子税务局及专业律师为准。
 
 ---
 
@@ -55,6 +57,7 @@ Open **`http://<your-nas-ip>:8410`** in any browser on your LAN, or mount `./nas
 - `inbox/reimburse/` (or any `.csv`/`.tsv` with `报销`/`发票`/`reimburse` or invoice columns) -> **10k-Row Reimbursement & Invoice Reconciliation**
 - `inbox/redact/` (or any `.txt`/`.md`/`.csv` with `脱敏`/`redact`) -> **10k-Line Reversible PII Redaction + Local Map**
 - `inbox/bonus_tax/` (or any `.csv`/`.tsv` with `年终奖`/`bonus` or payroll columns) -> **5,000-Employee Annual Bonus Tax Optimization**
+- `inbox/quote/` (or any `.csv`/`.tsv` with `报价`/`劳务`/`quote` or contractor ledger columns) -> **5,000-Row Freelance Quote & Labor Tax Settlement**
 - `inbox/tables/` (or other `.csv`/`.tsv`/`.xlsx`) -> **Dirty Table Cleaning + Offline BI Dashboard**
 - `inbox/docs/` (or other `.md`/`.docx`) -> **GB-Standard Thesis / Engineering `.docx` Formatting**
 
@@ -82,8 +85,9 @@ pytest -v tests/test_localvault_standalone.py
 - **10,000-Row Batch Reimbursement & Invoice Audit (pure stdlib)**: **`79.26 ms`** (`126k rows/s`)
 - **10,000-Line Reversible PII Redaction + Lossless Restore (pure stdlib)**: **`46.36 ms`** (`< 250 ms` target)
 - **5,000-Employee Batch Annual Bonus Tax Optimizer (pure stdlib)**: **`55.2 ms`** banded / **`133.0 ms`** all-unique (`< 200 ms` target)
+- **5,000-Row Freelance Quote & Labor Tax Settlement Engine (pure stdlib)**: **`62.10 ms`** compute / **`92.02 ms`** total on 5,000 unique rows (`< 150 ms` target, `max_err_cny == 0.0`)
 - **100,050-Row Dirty Spreadsheet + BI HTML**: `922.0 ms` (`108,514 rows/s`)
-- **Zero-Cloud-Egress Forensic Proof**: **`8/8` engines**, `0` network imports across `6,049` LOC, `0` outbound sockets (`docs/ZERO_EGRESS_AUDIT.json`)
+- **Zero-Cloud-Egress Forensic Proof**: **`9/9` engines**, `0` network imports across `6,903` LOC, `0` outbound sockets (`docs/ZERO_EGRESS_AUDIT.json`)
 - **Peak Process RSS**: **`< 150 MB`** (`mem_limit: 256m` Docker cap, `0` GPU required, `0` cloud uploads)
 
 ---
@@ -94,7 +98,7 @@ pytest -v tests/test_localvault_standalone.py
   <img src="docs/assets/03_afdian_enterprise_499_999.png" alt="Team and Enterprise Offline Packs" width="88%" />
 </p>
 
-- **Free Browser 9-Tool Hub (Zero Upload)**: [https://caliperdev.site/cn-tools/index.html](https://caliperdev.site/cn-tools/index.html)
+- **Free Browser 10-Tool Hub (Zero Upload)**: [https://caliperdev.site/cn-tools/index.html](https://caliperdev.site/cn-tools/index.html)
 - **Commercial Source Packs, VIP Annual & Enterprise Private Editions (`¥19.9` – `¥999`)**: [https://afdian.com/a/quantforge](https://afdian.com/a/quantforge)
 - **国内访问直连提示（Domestic Direct Routing）**：访问爱发电（`afdian.com`）、绿联云（`ugreen.com`）、闲鱼/小红书/知乎及企业内网推送（飞书/钉钉/企微）时，请务必使用**国内直连网络（关闭或绕过海外代理 / `DIRECT`）**，避免触发风控或 TLS 异常。
 

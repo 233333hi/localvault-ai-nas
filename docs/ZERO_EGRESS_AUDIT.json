@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "audit_tool": "LocalVault-ZeroEgressForensics/2.3",
-  "audited_at_utc": "2026-12-11T14:22:04.805450+00:00",
+  "audit_tool": "LocalVault-ZeroEgressForensics/2.4",
+  "audited_at_utc": "2026-12-11T15:29:38.729870+00:00",
   "verdict": "PASSED_ZERO_CLOUD_EGRESS",
   "passed": true,
   "trap_canary_verified": true,
-  "engines_verified": 8,
+  "engines_verified": 9,
   "static_network_imports_found": 0,
   "outbound_sockets_attempted": 0,
   "cloud_uploads_bytes": 0,
-  "total_audit_ms": 597.67,
+  "total_audit_ms": 710.53,
   "static_ast_audit": [
     {
       "file": "doc_formatter.py",
@@ -66,62 +66,76 @@
       "network_imports_found": [],
       "clean": true,
       "engine": "bonus_tax_batch_cn"
+    },
+    {
+      "file": "freelance_quote_batch_cn.py",
+      "lines": 854,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "freelance_quote_batch_cn"
     }
   ],
   "runtime_engine_runs": [
     {
       "engine": "doc_formatter",
       "passed": true,
-      "elapsed_ms": 90.34,
+      "elapsed_ms": 115.42,
       "outbound_sockets_attempted": 0,
       "highlight": "score 46->96"
     },
     {
       "engine": "excel_forge",
       "passed": true,
-      "elapsed_ms": 236.05,
+      "elapsed_ms": 282.21,
       "outbound_sockets_attempted": 0,
       "highlight": "rows 2050->2000"
     },
     {
       "engine": "resume_ats_forge",
       "passed": true,
-      "elapsed_ms": 32.84,
+      "elapsed_ms": 36.08,
       "outbound_sockets_attempted": 0,
       "highlight": "ATS score 96/100"
     },
     {
       "engine": "contract_audit_cn",
       "passed": true,
-      "elapsed_ms": 21.07,
+      "elapsed_ms": 23.87,
       "outbound_sockets_attempted": 0,
       "highlight": "rules=38 findings=23"
     },
     {
       "engine": "reimburse_audit_cn",
       "passed": true,
-      "elapsed_ms": 15.69,
+      "elapsed_ms": 19.85,
       "outbound_sockets_attempted": 0,
       "highlight": "rows=7 total=¥1829.50 dups=1 vat_err=1 cap=2"
     },
     {
       "engine": "privacy_redact_cn",
       "passed": true,
-      "elapsed_ms": 30.03,
+      "elapsed_ms": 29.3,
       "outbound_sockets_attempted": 0,
       "highlight": "hits=6 unique=6 roundtrip=True"
     },
     {
       "engine": "bonus_tax_batch_cn",
       "passed": true,
-      "elapsed_ms": 16.2,
+      "elapsed_ms": 16.42,
       "outbound_sockets_attempted": 0,
       "highlight": "emp=12 trapped=7 saved=¥229854"
     },
     {
+      "engine": "freelance_quote_batch_cn",
+      "passed": true,
+      "elapsed_ms": 16.37,
+      "outbound_sockets_attempted": 0,
+      "highlight": "proj=10 gross=¥275800 wh=¥54780 net_ref=¥40757"
+    },
+    {
       "engine": "repo_pack_studio",
       "passed": true,
-      "elapsed_ms": 28.12,
+      "elapsed_ms": 27.97,
       "outbound_sockets_attempted": 0,
       "highlight": "packed=2 files, zip=23235B"
     }

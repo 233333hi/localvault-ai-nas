@@ -1,11 +1,11 @@
-# UGREEN UGOS Pro Docker Compose — LocalVault AI NAS Studio v2.3 (8-in-1)
+# UGREEN UGOS Pro Docker Compose — LocalVault AI NAS Studio v2.4 (9-in-1)
 # Deploy via UGOS Pro -> Docker -> Project -> Create from Compose (or `docker compose up -d`)
 services:
   localvault-ai-nas:
     build:
       context: .
       dockerfile: Dockerfile
-    image: yuangou/localvault-ai-nas:2.2.0
+    image: yuangou/localvault-ai-nas:2.4.0
     container_name: localvault-ai-nas
     restart: unless-stopped
     ports:

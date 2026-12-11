@@ -1,0 +1,33 @@
+# UGREEN UGOS Pro Docker Compose — LocalVault AI NAS Studio v2.0
+# Deploy via UGOS Pro -> Docker -> Project -> Create from Compose (or `docker compose up -d`)
+services:
+  localvault-ai-nas:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: yuangou/localvault-ai-nas:2.0.0
+    container_name: localvault-ai-nas
+    restart: unless-stopped
+    ports:
+      - "8410:8410"
+    environment:
+      LOCALVAULT_HOST: "0.0.0.0"
+      LOCALVAULT_PORT: "8410"
+      LOCALVAULT_DATA_ROOT: "/data"
+      # Keep "true" for strict zero-cloud-leak air-gapped operation on NAS
+      LOCALVAULT_OFFLINE_ONLY: "true"
+    volumes:
+      - ./nas_data/inbox:/data/inbox
+      - ./nas_data/outbox:/data/outbox
+      - ./nas_data/processed:/data/processed
+      - ./nas_data/intel:/data/intel
+      - ./nas_data/state:/data/state
+    mem_limit: 256m
+    cpus: "2.0"
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8410/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

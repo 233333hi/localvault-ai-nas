@@ -59,9 +59,10 @@ class TestLocalVaultStandalone(unittest.TestCase):
         code, body, hdrs = _req(f"{self.base_url}/health")
         self.assertEqual(code, 200)
         h = json.loads(body.decode("utf-8"))
-        self.assertEqual(h["version"], "2.1.0")
-        self.assertEqual(len(h["engines"]), 6)
+        self.assertEqual(h["version"], "2.2.0")
+        self.assertEqual(len(h["engines"]), 7)
         self.assertIn("reimburse-audit-cn", h["engines"])
+        self.assertIn("privacy-redact-cn", h["engines"])
         self.assertEqual(h["privacy_mode"], "AIRGAPPED_OFFLINE_ONLY")
         self.assertEqual(h["cloud_uploads"], 0)
         self.assertTrue(h["watcher_running"])
@@ -167,7 +168,24 @@ class TestLocalVaultStandalone(unittest.TestCase):
         self.assertEqual(r5["engine_detail"]["duplicate_groups_count"], 1)
         self.assertEqual(r5["engine_detail"]["vat_mismatch_count"], 1)
 
-        # 6. Security guards: 403 traversal, 400 disallowed ext
+        # 6. Privacy Redact (.md batch)
+        c6, b6, _ = _req(
+            f"{self.base_url}/api/process",
+            method="POST",
+            data=json.dumps({
+                "service": "privacy_redact",
+                "filename": "notes_to_llm.md",
+                "content_text": (samples / "sample_redact_doc_zh.md").read_text(encoding="utf-8"),
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(c6, 200)
+        r6 = json.loads(b6.decode("utf-8"))
+        self.assertEqual(r6["engine"], "privacy-redact-cn")
+        self.assertTrue(r6["engine_detail"]["roundtrip_verified"])
+        self.assertGreaterEqual(r6["engine_detail"]["total_hits"], 5)
+
+        # 7. Security guards: 403 traversal, 400 disallowed ext
         c_trav, _, _ = _req(f"{self.base_url}/files/..%2Fstate%2Fnas_jobs.db")
         self.assertEqual(c_trav, 403)
         c_ext, _, _ = _req(
@@ -183,16 +201,19 @@ class TestLocalVaultStandalone(unittest.TestCase):
         f_con = self.data_root / "inbox" / "contracts" / "fair_deal.md"
         f_res = self.data_root / "inbox" / "candidate_resume.md"
         f_rei = self.data_root / "inbox" / "reimburse" / "dec_expenses.csv"
+        f_red = self.data_root / "inbox" / "redact" / "client_brief.md"
         f_con.write_text((samples / "sample_contract_fair_zh.md").read_text(encoding="utf-8"), encoding="utf-8")
         f_res.write_text((samples / "sample_resume_zh.md").read_text(encoding="utf-8"), encoding="utf-8")
         f_rei.write_text((samples / "messy_reimburse_batch.csv").read_text(encoding="utf-8"), encoding="utf-8")
+        f_red.write_text((samples / "sample_redact_doc_zh.md").read_text(encoding="utf-8"), encoding="utf-8")
 
         deadline = time.time() + 5.0
-        while (f_con.exists() or f_res.exists() or f_rei.exists()) and time.time() < deadline:
+        while (f_con.exists() or f_res.exists() or f_rei.exists() or f_red.exists()) and time.time() < deadline:
             time.sleep(0.15)
         self.assertFalse(f_con.exists())
         self.assertFalse(f_res.exists())
         self.assertFalse(f_rei.exists())
+        self.assertFalse(f_red.exists())
 
         _, raw_jobs, _ = _req(f"{self.base_url}/api/jobs")
         jobs = json.loads(raw_jobs.decode("utf-8"))["jobs"]
@@ -200,6 +221,7 @@ class TestLocalVaultStandalone(unittest.TestCase):
         self.assertEqual(by_name["fair_deal.md"]["engine"], "contract-audit-cn")
         self.assertEqual(by_name["candidate_resume.md"]["engine"], "resume-ats-forge")
         self.assertEqual(by_name["dec_expenses.csv"]["engine"], "reimburse-audit-cn")
+        self.assertEqual(by_name["client_brief.md"]["engine"], "privacy-redact-cn")
 
         dl_c, dl_b, _ = _req(f"{self.base_url}{by_name['candidate_resume.md']['download_url']}")
         self.assertEqual(dl_c, 200)

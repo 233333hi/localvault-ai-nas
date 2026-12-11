@@ -17,7 +17,7 @@ COPY localvault/ /app/localvault/
 COPY samples/ /app/samples/
 
 RUN useradd --create-home --shell /usr/sbin/nologin nasuser \
-    && mkdir -p /data/inbox/contracts /data/inbox/resumes /data/inbox/reimburse /data/inbox/docs /data/inbox/tables \
+    && mkdir -p /data/inbox/contracts /data/inbox/resumes /data/inbox/reimburse /data/inbox/redact /data/inbox/docs /data/inbox/tables \
                 /data/outbox /data/processed /data/intel /data/state \
     && chown -R nasuser:nasuser /app /data
 

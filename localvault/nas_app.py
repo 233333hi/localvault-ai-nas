@@ -1,8 +1,8 @@
-"""LocalVault AI NAS Studio v2.1: 6-in-1 Zero-Cloud-Leak Privacy-First Dockerized NAS Appliance.
+"""LocalVault AI NAS Studio v2.2: 7-in-1 Zero-Cloud-Leak Privacy-First Dockerized NAS Appliance.
 
 Built for the UGREEN AI NAS Hackathon ($46,000 pool, closes Dec 16) & UGOS Pro ARM64/x86 deployment:
 - 100% local deterministic processing (<150 MB RAM, zero cloud upload, zero GPU needed)
-- 6 integrated privacy-first local engines:
+- 7 integrated privacy-first local engines:
   1. `doc_formatter`     (.md / .txt / .docx -> GB/T 7713/7714 & GB/T 9704 styled .docx + HTML + QC)
   2. `excel_forge`       (.csv / .tsv / .xlsx -> 100k-row cleaning + IQR/MAD anomaly + 4-sheet .xlsx + BI HTML)
   3. `resume_ats_forge`  (.md / .txt / .json + optional JD -> ATS score + STAR audit + 3 print-ready A4 HTMLs)
@@ -10,10 +10,11 @@ Built for the UGREEN AI NAS Hackathon ($46,000 pool, closes Dec 16) & UGOS Pro A
                           strictly reading-aid only, NOT legal advice!)
   5. `reimburse_audit_cn` (.csv / .tsv -> 10k-row <0.5s batch VAT ±¥0.02 + duplicate invoice + cap audit + A4 cover;
                           offline arithmetic reconciliation only, NOT tax-bureau certification!)
-  6. `AlphaBrief CN`     (private local vertical intelligence digest inside `/data/intel/`)
-- Live 6-in-1 Drag-and-Drop Web Workspace (`http://<nas-ip>:8410`)
+  6. `privacy_redact_cn` (.txt / .md / .csv / .tsv -> 10k-line <250ms reversible PII/secret redaction + local map)
+  7. `AlphaBrief CN`     (private local vertical intelligence digest inside `/data/intel/`)
+- Live 7-in-1 Drag-and-Drop Web Workspace (`http://<nas-ip>:8410`)
 - Automated SMB Watch-Folder Daemon (`/data/inbox` -> `/data/outbox` in <1s + `/data/processed` archive)
-  with deterministic auto-routing for flat drops AND dedicated `/data/inbox/{contracts,resumes,docs,tables,reimburse}` subfolders
+  with deterministic auto-routing for flat drops AND dedicated `/data/inbox/{contracts,resumes,reimburse,redact,docs,tables}` subfolders
 - Hardened HTTP server: 20 MB upload cap, extension allowlist, strict path traversal guard,
   security headers, inline SVG favicon, SQLite WAL job ledger, clean zero-orphan shutdown.
 """
@@ -62,6 +63,10 @@ from contract_audit_cn import (
 )
 from doc_formatter import format_document
 from excel_forge import forge_spreadsheet
+from privacy_redact_cn import (
+    LOCAL_MAP_WARNING_ZH as REDACT_MAP_WARNING_ZH,
+    redact_file_batch,
+)
 from reimburse_audit_cn import (
     NON_TAX_CERT_DISCLAIMER_ZH as REIMBURSE_DISCLAIMER_ZH,
     audit_reimburse_batch,
@@ -82,11 +87,13 @@ INBOX_SUBFOLDER_SERVICES: Dict[str, str] = {
     "docs": "doc_format",
     "tables": "excel_forge",
     "reimburse": "reimburse_audit",
+    "redact": "privacy_redact",
 }
 
 _CONTRACT_NAME_RE = re.compile(r"(合同|协议|租房|竞业|外包|劳务|保密|contract|agreement|nda|lease)", re.IGNORECASE)
 _RESUME_NAME_RE = re.compile(r"(简历|履历|resume|\bcv\b)", re.IGNORECASE)
 _REIMBURSE_NAME_RE = re.compile(r"(报销|发票|差旅|reimburse|expense|invoice)", re.IGNORECASE)
+_REDACT_NAME_RE = re.compile(r"(脱敏|打码|redact|anonymize|mask)", re.IGNORECASE)
 
 
 def _is_reimburse_table(input_path: Path) -> bool:
@@ -154,16 +161,21 @@ def _zip_directory(src_dir: Path, dest_zip: Path) -> Path:
 
 
 def _detect_watch_service(input_path: Path, subfolder_hint: str = "") -> str:
-    """Deterministically route an inbox file to contract_audit, resume_ats, reimburse_audit, excel_forge, or doc_format."""
+    """Deterministically route an inbox file to contract_audit, resume_ats, reimburse_audit, privacy_redact, excel_forge, or doc_format."""
     ext = input_path.suffix.lower()
     if subfolder_hint in INBOX_SUBFOLDER_SERVICES:
         hinted = INBOX_SUBFOLDER_SERVICES[subfolder_hint]
+        if hinted == "privacy_redact" and ext in {".txt", ".md", ".csv", ".tsv"}:
+            return "privacy_redact"
         if hinted == "reimburse_audit" and ext in {".csv", ".tsv"}:
             return "reimburse_audit"
         if hinted == "excel_forge" and ext in TABLE_EXTENSIONS:
             return "excel_forge"
         if ext not in TABLE_EXTENSIONS:
             return hinted
+    fname = input_path.name
+    if _REDACT_NAME_RE.search(fname) and ext in {".txt", ".md", ".csv", ".tsv"}:
+        return "privacy_redact"
     if ext in TABLE_EXTENSIONS:
         if _is_reimburse_table(input_path):
             return "reimburse_audit"
@@ -171,7 +183,6 @@ def _detect_watch_service(input_path: Path, subfolder_hint: str = "") -> str:
     if ext == ".json":
         return "resume_ats"
 
-    fname = input_path.name
     if _CONTRACT_NAME_RE.search(fname):
         return "contract_audit"
     if _RESUME_NAME_RE.search(fname):
@@ -278,7 +289,7 @@ class LocalVaultEngine:
             raise ValueError(f"Unsupported file type '{ext}'. Allowed: {sorted(ALLOWED_EXTENSIONS)}")
 
         ts_slug = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S")
-        rand_hex = sha256_file(input_path)[:8]
+        rand_hex = f"{sha256_file(input_path)[:6]}{os.urandom(2).hex()}"
         safe_stem = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff_-]+", "_", input_path.stem)[:32] or "file"
         job_id = f"nas_{ts_slug}_{rand_hex}"
         out_dir = self.outbox_dir / job_id
@@ -292,6 +303,10 @@ class LocalVaultEngine:
                 svc_norm = "contract_audit"
             elif doc_profile == "reimburse_audit" and ext in {".csv", ".tsv"}:
                 svc_norm = "reimburse_audit"
+            elif doc_profile == "privacy_redact" and ext in {".txt", ".md", ".csv", ".tsv"}:
+                svc_norm = "privacy_redact"
+            elif _REDACT_NAME_RE.search(input_path.name) and ext in {".txt", ".md", ".csv", ".tsv"}:
+                svc_norm = "privacy_redact"
             elif ext in TABLE_EXTENSIONS:
                 svc_norm = "reimburse_audit" if _is_reimburse_table(input_path) else "excel_forge"
             elif ext == ".json":
@@ -356,6 +371,29 @@ class LocalVaultEngine:
                     "over_cap_count": sm["over_cap_count"],
                     "health_score": sm["health_score"],
                     "disclaimer": REIMBURSE_DISCLAIMER_ZH,
+                }
+            elif svc_norm == "privacy_redact" and ext in {".txt", ".md", ".csv", ".tsv"}:
+                custom_kws = (
+                    [k.strip() for k in re.split(r"[,，\n;；]+", jd_text) if k.strip()]
+                    if jd_text.strip()
+                    else None
+                )
+                cert = redact_file_batch(input_path, out_dir, custom_keywords=custom_kws)
+                engine = "privacy-redact-cn"
+                sm = cert["summary"]
+                summary_zh = (
+                    f"本地脱敏 {sm['line_count']:,} 行 · 拦截敏感项 {sm['total_hits']:,} 处"
+                    f"（去重实体 {sm['unique_entities']:,} 个）· 无损还原校验 {'通过' if sm['roundtrip_verified'] else '失败'}"
+                )
+                preview_name = Path(cert["artifacts"]["report_html"]["path"]).name
+                status = cert["status"]
+                extra_meta = {
+                    "line_count": sm["line_count"],
+                    "total_hits": sm["total_hits"],
+                    "unique_entities": sm["unique_entities"],
+                    "counts": sm["counts"],
+                    "roundtrip_verified": sm["roundtrip_verified"],
+                    "local_map_warning": REDACT_MAP_WARNING_ZH,
                 }
             elif ext in TABLE_EXTENSIONS:
                 cert = forge_spreadsheet(input_path, out_dir, excel_max_rows=50000)
@@ -506,17 +544,19 @@ class LocalVaultEngine:
         jobs = self.list_jobs(limit=100)
         return {
             "service": "LocalVault AI NAS Studio",
-            "version": "2.1.0",
+            "version": "2.2.0",
             "engines": [
                 "doc-formatter",
                 "excel-forge",
                 "resume-ats-forge",
                 "contract-audit-cn",
                 "reimburse-audit-cn",
+                "privacy-redact-cn",
                 "alphabrief-cn",
             ],
             "contract_disclaimer": CONTRACT_DISCLAIMER_ZH,
             "reimburse_disclaimer": REIMBURSE_DISCLAIMER_ZH,
+            "redact_map_warning": REDACT_MAP_WARNING_ZH,
             "privacy_mode": "AIRGAPPED_OFFLINE_ONLY" if self.offline_only else "LOCAL_PROCESSING_WITH_PUBLIC_INTEL",
             "cloud_uploads": 0,
             "watcher_running": bool(self._watcher_thread and self._watcher_thread.is_alive()),
@@ -528,6 +568,7 @@ class LocalVaultEngine:
                 "inbox_contracts": str(self.inbox_dir / "contracts"),
                 "inbox_resumes": str(self.inbox_dir / "resumes"),
                 "inbox_reimburse": str(self.inbox_dir / "reimburse"),
+                "inbox_redact": str(self.inbox_dir / "redact"),
                 "outbox": str(self.outbox_dir),
                 "processed": str(self.processed_dir),
                 "intel": str(self.intel_dir),
@@ -564,9 +605,9 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="LocalVault AI NAS Studio v2.1：面向绿联 AI NAS 的 6 合 1 零云端上传本地隐私工作台，覆盖论文国标排版、10 万行脏表看板、求职 ATS 简历诊断、38 条合同风险体检、批量报销单与发票核对和私域情报早报">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='700' fill='%235EEAD4'%3E2.1%3C/text%3E%3C/svg%3E">
-<title>LocalVault AI NAS Studio v2.1 · 6 合 1 本地隐私工作台</title>
+<meta name="description" content="LocalVault AI NAS Studio v2.2：面向绿联 AI NAS 的 7 合 1 零云端上传本地隐私工作台，覆盖论文国标排版、10 万行脏表看板、求职 ATS 简历诊断、38 条合同风险体检、批量报销单核对、发 AI 前批量脱敏和私域情报早报">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='700' fill='%235EEAD4'%3E2.2%3C/text%3E%3C/svg%3E">
+<title>LocalVault AI NAS Studio v2.2 · 7 合 1 本地隐私工作台</title>
 <style>
   :root {{ --bg:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#525E6D; --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309; --border:#DDD8CE; --soft:#ECE8DF; }}
   * {{ box-sizing:border-box; }}
@@ -612,15 +653,15 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
 <body>
   <header>
     <div>
-      <h1>LocalVault AI NAS Studio v2.1 · 6 合 1 本地隐私工作台</h1>
-      <div style="font-size:12.5px;opacity:.85;margin-top:4px;">UGREEN UGOS Pro ARM64/x86 私有容器 · 论文排版 / 脏表看板 / 简历 ATS / 合同体检 / 报销核对 / 私域情报 · 零云端上传</div>
+      <h1>LocalVault AI NAS Studio v2.2 · 7 合 1 本地隐私工作台</h1>
+      <div style="font-size:12.5px;opacity:.85;margin-top:4px;">UGREEN UGOS Pro ARM64/x86 私有容器 · 论文排版 / 脏表看板 / 简历 ATS / 合同体检 / 报销核对 / 发AI前脱敏 / 私域情报 · 零云端上传</div>
     </div>
     <span class="pill" id="privacyBadge">AIRGAPPED · 0 字节离开局域网</span>
   </header>
   <div class="wrap">
     <section class="stats">
       <div class="stat"><div class="k">隐私保障</div><div class="v" id="stPrivacy">零云端上传</div></div>
-      <div class="stat"><div class="k">内置本地引擎</div><div class="v" id="stEngines">6 合 1</div></div>
+      <div class="stat"><div class="k">内置本地引擎</div><div class="v" id="stEngines">7 合 1</div></div>
       <div class="stat"><div class="k">实时内存占用 (RSS)</div><div class="v" id="stRss">-- MB</div></div>
       <div class="stat"><div class="k">已自动交付任务</div><div class="v" id="stJobs">0</div></div>
       <div class="stat"><div class="k">Inbox 待处理文件</div><div class="v" id="stInbox">0</div></div>
@@ -628,16 +669,18 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
 
     <div class="grid">
       <section class="card">
-        <h2>01 / 6 合 1 拖拽本地处理（&lt;1 秒出稿 + 验收清单）</h2>
+        <h2>01 / 7 合 1 拖拽本地处理（&lt;1 秒出稿 + 验收清单）</h2>
         <div class="tabs" id="serviceTabs" role="tablist">
           <button type="button" class="tab-btn active" data-svc="doc_format">论文/报告排版</button>
           <button type="button" class="tab-btn" data-svc="excel_forge">10 万行表格看板</button>
           <button type="button" class="tab-btn" data-svc="resume_ats">简历 ATS + 3 套 A4</button>
           <button type="button" class="tab-btn" data-svc="contract_audit">合同风险离线体检</button>
           <button type="button" class="tab-btn" data-svc="reimburse_audit">报销单&amp;发票核对</button>
+          <button type="button" class="tab-btn" data-svc="privacy_redact">发AI前本地脱敏</button>
         </div>
         <div class="disclaimer-note" id="contractDisclaimer">{CONTRACT_DISCLAIMER_ZH}</div>
         <div class="disclaimer-note" id="reimburseDisclaimer">{REIMBURSE_DISCLAIMER_ZH}</div>
+        <div class="disclaimer-note" id="redactWarning">{REDACT_MAP_WARNING_ZH}</div>
         <div class="dropzone" id="dropzone">
           <div id="dzTitle" style="font-size:15px;font-weight:700;margin-bottom:6px;">拖拽文件到此处，或点击选择本地文件</div>
           <div class="muted" id="dzHint">支持论文/报告/合同 (.md / .txt / .docx) · 简历 (.md / .txt / .json) · 表格 (.csv / .tsv / .xlsx) · 最大 20 MB</div>
@@ -664,6 +707,7 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
           <li><code>/data/inbox/contracts/</code> 或含「合同/协议」文件名 → <strong>合同风险体检 (38 条规则)</strong></li>
           <li><code>/data/inbox/resumes/</code> 或含「简历/resume」文件名 → <strong>简历 ATS + 3 套 A4 模板</strong></li>
           <li><code>/data/inbox/reimburse/</code> 或含「报销/发票」CSV/TSV → <strong>万行级报销单与发票离线核对 + A4 封面</strong></li>
+          <li><code>/data/inbox/redact/</code> 或含「脱敏/redact」文本/CSV → <strong>发给 AI 前批量可逆脱敏 + 本地映射表</strong></li>
           <li><code>/data/inbox/tables/</code> 或其他 <code>.csv/.xlsx</code> → <strong>10 万行清洗 + 离线 BI 看板</strong></li>
           <li><code>/data/inbox/docs/</code> 或其他 <code>.md/.docx</code> → <strong>国标论文/报告排版</strong></li>
         </ul>
@@ -689,7 +733,7 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
         </table>
       </div>
     </section>
-    <footer>LocalVault AI NAS Studio v2.1 · 6 合 1 零云端上传 · 合同免责声明：{CONTRACT_DISCLAIMER_ZH} · 报销声明：{REIMBURSE_DISCLAIMER_ZH}</footer>
+    <footer>LocalVault AI NAS Studio v2.2 · 7 合 1 零云端上传 · 合同免责声明：{CONTRACT_DISCLAIMER_ZH} · 报销声明：{REIMBURSE_DISCLAIMER_ZH}</footer>
   </div>
 <script>
 const dz = document.getElementById('dropzone');
@@ -697,6 +741,7 @@ const fi = document.getElementById('fileInput');
 const jdBox = document.getElementById('jdInput');
 const discBox = document.getElementById('contractDisclaimer');
 const reimbDiscBox = document.getElementById('reimburseDisclaimer');
+const redactWarnBox = document.getElementById('redactWarning');
 const profileSel = document.getElementById('profileSel');
 const profileLbl = document.getElementById('profileLbl');
 let selectedFile = null;
@@ -707,9 +752,13 @@ document.getElementById('serviceTabs').addEventListener('click', (ev) => {{
   if (!btn) return;
   activeService = btn.dataset.svc;
   document.querySelectorAll('#serviceTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-  jdBox.classList.toggle('show', activeService === 'resume_ats');
+  jdBox.classList.toggle('show', activeService === 'resume_ats' || activeService === 'privacy_redact');
+  jdBox.placeholder = activeService === 'privacy_redact'
+    ? '（可选）输入需要额外屏蔽的自定义敏感词，用逗号分隔，例如：星辰科技有限公司,张明远'
+    : '（可选）粘贴目标岗位 JD 文本，用于简历 ATS 关键词覆盖度与缺失技能词诊断…';
   discBox.classList.toggle('show', activeService === 'contract_audit');
   reimbDiscBox.classList.toggle('show', activeService === 'reimburse_audit');
+  redactWarnBox.classList.toggle('show', activeService === 'privacy_redact');
   const showProf = activeService === 'doc_format';
   profileSel.style.display = showProf ? 'inline-block' : 'none';
   profileLbl.style.display = showProf ? 'inline-block' : 'none';
@@ -729,7 +778,7 @@ async function refreshStatus() {{
   document.getElementById('stRss').textContent = h.rss_mb + ' MB';
   document.getElementById('stJobs').textContent = h.jobs_completed;
   document.getElementById('stInbox').textContent = h.inbox_pending;
-  document.getElementById('stEngines').textContent = (h.engines ? h.engines.length : 6) + ' 合 1';
+  document.getElementById('stEngines').textContent = (h.engines ? h.engines.length : 7) + ' 合 1';
   document.getElementById('stPrivacy').textContent = h.cloud_uploads === 0 ? '零云端上传' : '混合';
   document.getElementById('watchStatus').textContent = '监听状态：' + (h.watcher_running ? '运行中' : '按需扫描') + ' · Inbox: ' + h.paths.inbox;
 
@@ -753,7 +802,7 @@ document.getElementById('uploadBtn').onclick = async () => {{
   fd.append('file', selectedFile);
   fd.append('service', activeService);
   fd.append('profile', profileSel.value);
-  if (activeService === 'resume_ats' && jdBox.value.trim()) {{
+  if ((activeService === 'resume_ats' || activeService === 'privacy_redact') && jdBox.value.trim()) {{
     fd.append('jd_text', jdBox.value.trim());
   }}
   const res = await fetch('/api/process', {{ method:'POST', body:fd }});
@@ -1010,7 +1059,7 @@ class LocalVaultServer:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="localvault-nas", description="LocalVault AI NAS Studio v2.1 Appliance")
+    parser = argparse.ArgumentParser(prog="localvault-nas", description="LocalVault AI NAS Studio v2.2 Appliance")
     parser.add_argument("--host", default=os.environ.get("LOCALVAULT_HOST", "0.0.0.0"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("LOCALVAULT_PORT", "8410")))
     parser.add_argument("--data-root", default=os.environ.get("LOCALVAULT_DATA_ROOT", str(NAS_DIR / "nas_data")))
@@ -1027,7 +1076,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         offline_only=offline_only,
         watch_interval_s=args.watch_interval,
     )
-    print(f"[LocalVault AI NAS Studio v2.1] listening on http://{srv.host}:{srv.port} (data={args.data_root}, offline_only={offline_only})")
+    print(f"[LocalVault AI NAS Studio v2.2] listening on http://{srv.host}:{srv.port} (data={args.data_root}, offline_only={offline_only})")
     srv.serve_forever()
     return 0
 

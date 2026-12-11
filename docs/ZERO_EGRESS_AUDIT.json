@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "audit_tool": "LocalVault-ZeroEgressForensics/2.1",
-  "audited_at_utc": "2026-12-11T12:42:43.809115+00:00",
+  "audit_tool": "LocalVault-ZeroEgressForensics/2.2",
+  "audited_at_utc": "2026-12-11T13:24:33.550012+00:00",
   "verdict": "PASSED_ZERO_CLOUD_EGRESS",
   "passed": true,
   "trap_canary_verified": true,
-  "engines_verified": 6,
+  "engines_verified": 7,
   "static_network_imports_found": 0,
   "outbound_sockets_attempted": 0,
   "cloud_uploads_bytes": 0,
-  "total_audit_ms": 436.73,
+  "total_audit_ms": 1082.64,
   "static_ast_audit": [
     {
       "file": "doc_formatter.py",
@@ -52,50 +52,64 @@
       "network_imports_found": [],
       "clean": true,
       "engine": "reimburse_audit_cn"
+    },
+    {
+      "file": "privacy_redact_cn.py",
+      "lines": 455,
+      "network_imports_found": [],
+      "clean": true,
+      "engine": "privacy_redact_cn"
     }
   ],
   "runtime_engine_runs": [
     {
       "engine": "doc_formatter",
       "passed": true,
-      "elapsed_ms": 78.6,
+      "elapsed_ms": 205.17,
       "outbound_sockets_attempted": 0,
       "highlight": "score 46->96"
     },
     {
       "engine": "excel_forge",
       "passed": true,
-      "elapsed_ms": 189.19,
+      "elapsed_ms": 528.35,
       "outbound_sockets_attempted": 0,
       "highlight": "rows 2050->2000"
     },
     {
       "engine": "resume_ats_forge",
       "passed": true,
-      "elapsed_ms": 28.9,
+      "elapsed_ms": 51.9,
       "outbound_sockets_attempted": 0,
       "highlight": "ATS score 96/100"
     },
     {
       "engine": "contract_audit_cn",
       "passed": true,
-      "elapsed_ms": 16.99,
+      "elapsed_ms": 32.24,
       "outbound_sockets_attempted": 0,
       "highlight": "rules=38 findings=23"
     },
     {
       "engine": "reimburse_audit_cn",
       "passed": true,
-      "elapsed_ms": 15.67,
+      "elapsed_ms": 29.0,
       "outbound_sockets_attempted": 0,
       "highlight": "rows=7 total=¥1829.50 dups=1 vat_err=1 cap=2"
     },
     {
+      "engine": "privacy_redact_cn",
+      "passed": true,
+      "elapsed_ms": 35.83,
+      "outbound_sockets_attempted": 0,
+      "highlight": "hits=6 unique=6 roundtrip=True"
+    },
+    {
       "engine": "repo_pack_studio",
       "passed": true,
-      "elapsed_ms": 20.29,
+      "elapsed_ms": 30.29,
       "outbound_sockets_attempted": 0,
-      "highlight": "packed=2 files, zip=23235B"
+      "highlight": "packed=2 files, zip=23234B"
     }
   ]
 }

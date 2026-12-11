@@ -53,6 +53,7 @@ def generate_alphabrief_editions(output_dir: Path | str, *, allow_live_http: boo
       <li><strong>contract-audit-cn</strong>：38 条中文合同风险规则离线就绪（.md/.txt/.docx，仅作阅读辅助，非法律意见）</li>
       <li><strong>resume-ats-forge</strong>：ATS 关键词诊断 + STAR 量化审计 + 3 套 @page A4 模板离线就绪</li>
       <li><strong>reimburse-audit-cn</strong>：万行级报销单与发票离线核对（价税 ±¥0.02 + 重复票号 + A4 封面，不构成税务认证）</li>
+      <li><strong>privacy-redact-cn</strong>：发给 AI 前万行级可逆脱敏与无损还原（手机号/身份证/银行卡/邮箱/密钥/自定义词）</li>
       <li><strong>doc-formatter</strong>：国标 GB/T 7713/7714 学位论文与 GB/T 9704 工程报告排版离线就绪</li>
       <li><strong>excel-forge</strong>：10 万行级脏表清洗 + IQR/MAD 异常审计 + 离线交互 BI 看板就绪</li>
     </ul>

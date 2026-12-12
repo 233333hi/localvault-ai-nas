@@ -71,6 +71,10 @@ from freelance_quote_batch_cn import (
     QUOTE_DISCLAIMER_ZH as FREELANCE_QUOTE_DISCLAIMER_ZH,
     settle_freelance_quote_batch,
 )
+from invoice_dedup_batch_cn import (
+    INVOICE_DEDUP_DISCLAIMER_ZH,
+    audit_invoice_dedup_batch,
+)
 from privacy_redact_cn import (
     LOCAL_MAP_WARNING_ZH as REDACT_MAP_WARNING_ZH,
     redact_file_batch,
@@ -98,14 +102,42 @@ INBOX_SUBFOLDER_SERVICES: Dict[str, str] = {
     "redact": "privacy_redact",
     "bonus_tax": "bonus_tax_batch",
     "quote": "freelance_quote_batch",
+    "invoice": "invoice_dedup_batch",
 }
 
 _CONTRACT_NAME_RE = re.compile(r"(合同|协议|租房|竞业|外包|劳务|保密|contract|agreement|nda|lease)", re.IGNORECASE)
 _RESUME_NAME_RE = re.compile(r"(简历|履历|resume|\bcv\b)", re.IGNORECASE)
-_REIMBURSE_NAME_RE = re.compile(r"(报销|发票|差旅|reimburse|expense|invoice)", re.IGNORECASE)
+_REIMBURSE_NAME_RE = re.compile(r"(报销|差旅|reimburse|expense)", re.IGNORECASE)
+_INVOICE_DEDUP_NAME_RE = re.compile(r"(发票|数电|全电|fapiao|invoice)", re.IGNORECASE)
 _REDACT_NAME_RE = re.compile(r"(脱敏|打码|redact|anonymize|mask)", re.IGNORECASE)
 _BONUS_TAX_NAME_RE = re.compile(r"(年终奖|奖金|算税|payroll|bonus)", re.IGNORECASE)
 _FREELANCE_QUOTE_NAME_RE = re.compile(r"(报价|劳务|外包结算|freelance|quote|contractor)", re.IGNORECASE)
+
+
+def _is_invoice_dedup_table(input_path: Path) -> bool:
+    """Detect whether a CSV/TSV file is an electronic VAT invoice ledger (20-digit or 12+8)."""
+    if input_path.suffix.lower() not in {".csv", ".tsv"}:
+        return False
+    fname = input_path.name
+    if _INVOICE_DEDUP_NAME_RE.search(fname) and not _REIMBURSE_NAME_RE.search(fname):
+        return True
+    try:
+        head_bytes = input_path.read_bytes()[:640]
+        for enc in ("utf-8-sig", "utf-8", "gb18030"):
+            try:
+                head = head_bytes.decode(enc)
+                break
+            except UnicodeDecodeError:
+                continue
+        else:
+            head = head_bytes.decode("utf-8", errors="ignore")
+        first_line = head.splitlines()[0].lower() if head.splitlines() else ""
+        return any(
+            tok in first_line
+            for tok in ("销方税号", "销方名称", "发票代码", "不含税金额", "invoice_code", "seller_tax_id")
+        )
+    except Exception:
+        return False
 
 
 def _is_freelance_quote_table(input_path: Path) -> bool:
@@ -230,6 +262,8 @@ def _detect_watch_service(input_path: Path, subfolder_hint: str = "") -> str:
             return "bonus_tax_batch"
         if hinted == "freelance_quote_batch" and ext in {".csv", ".tsv"}:
             return "freelance_quote_batch"
+        if hinted == "invoice_dedup_batch" and ext in {".csv", ".tsv"}:
+            return "invoice_dedup_batch"
         if hinted == "reimburse_audit" and ext in {".csv", ".tsv"}:
             return "reimburse_audit"
         if hinted == "excel_forge" and ext in TABLE_EXTENSIONS:
@@ -244,6 +278,8 @@ def _detect_watch_service(input_path: Path, subfolder_hint: str = "") -> str:
             return "freelance_quote_batch"
         if _is_bonus_tax_table(input_path):
             return "bonus_tax_batch"
+        if _is_invoice_dedup_table(input_path):
+            return "invoice_dedup_batch"
         if _is_reimburse_table(input_path):
             return "reimburse_audit"
         return "excel_forge"
@@ -376,6 +412,8 @@ class LocalVaultEngine:
                 svc_norm = "bonus_tax_batch"
             elif doc_profile == "freelance_quote_batch" and ext in {".csv", ".tsv"}:
                 svc_norm = "freelance_quote_batch"
+            elif doc_profile == "invoice_dedup_batch" and ext in {".csv", ".tsv"}:
+                svc_norm = "invoice_dedup_batch"
             elif _REDACT_NAME_RE.search(input_path.name) and ext in {".txt", ".md", ".csv", ".tsv"}:
                 svc_norm = "privacy_redact"
             elif ext in TABLE_EXTENSIONS:
@@ -383,6 +421,8 @@ class LocalVaultEngine:
                     svc_norm = "freelance_quote_batch"
                 elif _is_bonus_tax_table(input_path):
                     svc_norm = "bonus_tax_batch"
+                elif _is_invoice_dedup_table(input_path):
+                    svc_norm = "invoice_dedup_batch"
                 elif _is_reimburse_table(input_path):
                     svc_norm = "reimburse_audit"
                 else:
@@ -514,6 +554,28 @@ class LocalVaultEngine:
                     "refund_project_count": sm["refund_project_count"],
                     "owe_project_count": sm["owe_project_count"],
                     "disclaimer": FREELANCE_QUOTE_DISCLAIMER_ZH,
+                }
+            elif svc_norm == "invoice_dedup_batch" and ext in {".csv", ".tsv"}:
+                cert = audit_invoice_dedup_batch(input_path, out_dir)
+                engine = "invoice-dedup-batch-cn"
+                sm = cert["summary"]
+                summary_zh = (
+                    f"电子发票查重 {sm['total_rows']:,} 张 · 净台账 {sm['clean_rows_count']:,} 张 · "
+                    f"拦截重复 {sm['duplicate_rows_count']:,} 张 (省 ¥{sm['duplicate_amount_saved']:,.2f}) · "
+                    f"税差 {sm['tax_math_errors_count']:,} 笔 · 净额 ¥{sm['clean_total_cny']:,.2f}"
+                )
+                preview_name = Path(cert["artifacts"]["report_html"]["path"]).name
+                status = cert["status"]
+                extra_meta = {
+                    "total_rows": sm["total_rows"],
+                    "clean_rows_count": sm["clean_rows_count"],
+                    "duplicate_rows_count": sm["duplicate_rows_count"],
+                    "duplicate_amount_saved": sm["duplicate_amount_saved"],
+                    "tax_math_errors_count": sm["tax_math_errors_count"],
+                    "anomaly_warnings_count": sm["anomaly_warnings_count"],
+                    "clean_total_cny": sm["clean_total_cny"],
+                    "clean_total_upper_zh": sm["clean_total_upper_zh"],
+                    "disclaimer": INVOICE_DEDUP_DISCLAIMER_ZH,
                 }
             elif ext in TABLE_EXTENSIONS:
                 cert = forge_spreadsheet(input_path, out_dir, excel_max_rows=50000)
@@ -664,7 +726,7 @@ class LocalVaultEngine:
         jobs = self.list_jobs(limit=100)
         return {
             "service": "LocalVault AI NAS Studio",
-            "version": "2.4.0",
+            "version": "2.5.0",
             "engines": [
                 "doc-formatter",
                 "excel-forge",
@@ -674,6 +736,7 @@ class LocalVaultEngine:
                 "privacy-redact-cn",
                 "bonus-tax-batch-cn",
                 "freelance-quote-batch-cn",
+                "invoice-dedup-batch-cn",
                 "alphabrief-cn",
             ],
             "contract_disclaimer": CONTRACT_DISCLAIMER_ZH,
@@ -681,6 +744,7 @@ class LocalVaultEngine:
             "redact_map_warning": REDACT_MAP_WARNING_ZH,
             "bonus_tax_disclaimer": BONUS_TAX_DISCLAIMER_ZH,
             "freelance_quote_disclaimer": FREELANCE_QUOTE_DISCLAIMER_ZH,
+            "invoice_dedup_disclaimer": INVOICE_DEDUP_DISCLAIMER_ZH,
             "privacy_mode": "AIRGAPPED_OFFLINE_ONLY" if self.offline_only else "LOCAL_PROCESSING_WITH_PUBLIC_INTEL",
             "cloud_uploads": 0,
             "watcher_running": bool(self._watcher_thread and self._watcher_thread.is_alive()),
@@ -695,6 +759,7 @@ class LocalVaultEngine:
                 "inbox_redact": str(self.inbox_dir / "redact"),
                 "inbox_bonus_tax": str(self.inbox_dir / "bonus_tax"),
                 "inbox_quote": str(self.inbox_dir / "quote"),
+                "inbox_invoice": str(self.inbox_dir / "invoice"),
                 "outbox": str(self.outbox_dir),
                 "processed": str(self.processed_dir),
                 "intel": str(self.intel_dir),
@@ -731,9 +796,9 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="LocalVault AI NAS Studio v2.4：面向绿联 AI NAS 的 9 合 1 零云端上传本地隐私工作台，覆盖论文国标排版、10 万行脏表看板、求职 ATS 简历诊断、38 条合同风险体检、批量报销单核对、发 AI 前批量脱敏、年终奖批量算税、外包报价与劳务报酬算税和私域情报早报">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='700' fill='%235EEAD4'%3E2.4%3C/text%3E%3C/svg%3E">
-<title>LocalVault AI NAS Studio v2.4 · 9 合 1 本地隐私工作台</title>
+<meta name="description" content="LocalVault AI NAS Studio v2.5：面向绿联 AI NAS 的 10 合 1 零云端上传本地隐私工作台，覆盖论文国标排版、10 万行脏表看板、求职 ATS 简历诊断、38 条合同风险体检、批量报销单核对、发 AI 前批量脱敏、年终奖批量算税、外包报价与劳务报酬算税、电子发票台账查重核税和私域情报早报">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310263E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='700' fill='%235EEAD4'%3E2.5%3C/text%3E%3C/svg%3E">
+<title>LocalVault AI NAS Studio v2.5 · 10 合 1 本地隐私工作台</title>
 <style>
   :root {{ --bg:#F5F3EE; --card:#FFFFFF; --ink:#0F172A; --muted:#525E6D; --navy:#10263E; --teal:#0F766E; --coral:#C2410C; --amber:#B45309; --border:#DDD8CE; --soft:#ECE8DF; }}
   * {{ box-sizing:border-box; }}
@@ -779,15 +844,15 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
 <body>
   <header>
     <div>
-      <h1>LocalVault AI NAS Studio v2.4 · 9 合 1 本地隐私工作台</h1>
-      <div style="font-size:12.5px;opacity:.85;margin-top:4px;">UGREEN UGOS Pro ARM64/x86 私有容器 · 论文排版 / 脏表看板 / 简历 ATS / 合同体检 / 报销核对 / 发AI前脱敏 / 年终奖算税 / 外包劳务算税 / 私域情报 · 零云端上传</div>
+      <h1>LocalVault AI NAS Studio v2.5 · 10 合 1 本地隐私工作台</h1>
+      <div style="font-size:12.5px;opacity:.85;margin-top:4px;">UGREEN UGOS Pro ARM64/x86 私有容器 · 论文排版 / 脏表看板 / 简历 ATS / 合同体检 / 报销核对 / 发AI前脱敏 / 年终奖算税 / 外包劳务算税 / 电子发票查重 / 私域情报 · 零云端上传</div>
     </div>
     <span class="pill" id="privacyBadge">AIRGAPPED · 0 字节离开局域网</span>
   </header>
   <div class="wrap">
     <section class="stats">
       <div class="stat"><div class="k">隐私保障</div><div class="v" id="stPrivacy">零云端上传</div></div>
-      <div class="stat"><div class="k">内置本地引擎</div><div class="v" id="stEngines">9 合 1</div></div>
+      <div class="stat"><div class="k">内置本地引擎</div><div class="v" id="stEngines">10 合 1</div></div>
       <div class="stat"><div class="k">实时内存占用 (RSS)</div><div class="v" id="stRss">-- MB</div></div>
       <div class="stat"><div class="k">已自动交付任务</div><div class="v" id="stJobs">0</div></div>
       <div class="stat"><div class="k">Inbox 待处理文件</div><div class="v" id="stInbox">0</div></div>
@@ -795,7 +860,7 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
 
     <div class="grid">
       <section class="card">
-        <h2>01 / 9 合 1 拖拽本地处理（&lt;1 秒出稿 + 验收清单）</h2>
+        <h2>01 / 10 合 1 拖拽本地处理（&lt;1 秒出稿 + 验收清单）</h2>
         <div class="tabs" id="serviceTabs" role="tablist">
           <button type="button" class="tab-btn active" data-svc="doc_format">论文/报告排版</button>
           <button type="button" class="tab-btn" data-svc="excel_forge">10 万行表格看板</button>
@@ -805,12 +870,14 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
           <button type="button" class="tab-btn" data-svc="privacy_redact">发AI前本地脱敏</button>
           <button type="button" class="tab-btn" data-svc="bonus_tax_batch">年终奖批量算税</button>
           <button type="button" class="tab-btn" data-svc="freelance_quote_batch">外包报价与劳务算税</button>
+          <button type="button" class="tab-btn" data-svc="invoice_dedup_batch">电子发票查重与核税</button>
         </div>
         <div class="disclaimer-note" id="contractDisclaimer">{CONTRACT_DISCLAIMER_ZH}</div>
         <div class="disclaimer-note" id="reimburseDisclaimer">{REIMBURSE_DISCLAIMER_ZH}</div>
         <div class="disclaimer-note" id="redactWarning">{REDACT_MAP_WARNING_ZH}</div>
         <div class="disclaimer-note" id="bonusTaxDisclaimer">{BONUS_TAX_DISCLAIMER_ZH}</div>
         <div class="disclaimer-note" id="freelanceQuoteDisclaimer">{FREELANCE_QUOTE_DISCLAIMER_ZH}</div>
+        <div class="disclaimer-note" id="invoiceDedupDisclaimer">{INVOICE_DEDUP_DISCLAIMER_ZH}</div>
         <div class="dropzone" id="dropzone">
           <div id="dzTitle" style="font-size:15px;font-weight:700;margin-bottom:6px;">拖拽文件到此处，或点击选择本地文件</div>
           <div class="muted" id="dzHint">支持论文/报告/合同 (.md / .txt / .docx) · 简历 (.md / .txt / .json) · 表格 (.csv / .tsv / .xlsx) · 最大 20 MB</div>
@@ -836,10 +903,11 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
         <ul class="route-list">
           <li><code>/data/inbox/contracts/</code> 或含「合同/协议」文件名 → <strong>合同风险体检 (38 条规则)</strong></li>
           <li><code>/data/inbox/resumes/</code> 或含「简历/resume」文件名 → <strong>简历 ATS + 3 套 A4 模板</strong></li>
-          <li><code>/data/inbox/reimburse/</code> 或含「报销/发票」CSV/TSV → <strong>万行级报销单与发票离线核对 + A4 封面</strong></li>
+          <li><code>/data/inbox/reimburse/</code> 或含「报销/差旅/reimburse」CSV/TSV → <strong>万行级报销单与发票离线核对 + A4 封面</strong></li>
           <li><code>/data/inbox/redact/</code> 或含「脱敏/redact」文本/CSV → <strong>发给 AI 前批量可逆脱敏 + 本地映射表</strong></li>
           <li><code>/data/inbox/bonus_tax/</code> 或含「年终奖/bonus」CSV → <strong>5,000 人年终奖批量算税优化 + 6 大红区预警</strong></li>
           <li><code>/data/inbox/quote/</code> 或含「报价/劳务/quote」CSV → <strong>5,000 笔外包报价与劳务报酬预扣/汇算结算</strong></li>
+          <li><code>/data/inbox/invoice/</code> 或含「发票/数电/invoice」CSV → <strong>5,000 张电子发票双格式查重与 ±¥0.02 税额核验</strong></li>
           <li><code>/data/inbox/tables/</code> 或其他 <code>.csv/.xlsx</code> → <strong>10 万行清洗 + 离线 BI 看板</strong></li>
           <li><code>/data/inbox/docs/</code> 或其他 <code>.md/.docx</code> → <strong>国标论文/报告排版</strong></li>
         </ul>
@@ -865,7 +933,7 @@ WORKSPACE_HTML = f"""<!DOCTYPE html>
         </table>
       </div>
     </section>
-    <footer>LocalVault AI NAS Studio v2.4 · 9 合 1 零云端上传 · 合同免责声明：{CONTRACT_DISCLAIMER_ZH} · 报销声明：{REIMBURSE_DISCLAIMER_ZH} · 个税试算声明：{BONUS_TAX_DISCLAIMER_ZH} · 外包报价声明：{FREELANCE_QUOTE_DISCLAIMER_ZH}</footer>
+    <footer>LocalVault AI NAS Studio v2.5 · 10 合 1 零云端上传 · 合同免责声明：{CONTRACT_DISCLAIMER_ZH} · 报销声明：{REIMBURSE_DISCLAIMER_ZH} · 个税试算声明：{BONUS_TAX_DISCLAIMER_ZH} · 外包报价声明：{FREELANCE_QUOTE_DISCLAIMER_ZH} · 电子发票查重声明：{INVOICE_DEDUP_DISCLAIMER_ZH}</footer>
   </div>
 <script>
 const dz = document.getElementById('dropzone');
@@ -876,6 +944,7 @@ const reimbDiscBox = document.getElementById('reimburseDisclaimer');
 const redactWarnBox = document.getElementById('redactWarning');
 const bonusTaxDiscBox = document.getElementById('bonusTaxDisclaimer');
 const freelanceQuoteDiscBox = document.getElementById('freelanceQuoteDisclaimer');
+const invoiceDedupDiscBox = document.getElementById('invoiceDedupDisclaimer');
 const profileSel = document.getElementById('profileSel');
 const profileLbl = document.getElementById('profileLbl');
 let selectedFile = null;
@@ -895,6 +964,7 @@ document.getElementById('serviceTabs').addEventListener('click', (ev) => {{
   redactWarnBox.classList.toggle('show', activeService === 'privacy_redact');
   bonusTaxDiscBox.classList.toggle('show', activeService === 'bonus_tax_batch');
   freelanceQuoteDiscBox.classList.toggle('show', activeService === 'freelance_quote_batch');
+  invoiceDedupDiscBox.classList.toggle('show', activeService === 'invoice_dedup_batch');
   const showProf = activeService === 'doc_format';
   profileSel.style.display = showProf ? 'inline-block' : 'none';
   profileLbl.style.display = showProf ? 'inline-block' : 'none';
@@ -914,7 +984,7 @@ async function refreshStatus() {{
   document.getElementById('stRss').textContent = h.rss_mb + ' MB';
   document.getElementById('stJobs').textContent = h.jobs_completed;
   document.getElementById('stInbox').textContent = h.inbox_pending;
-  document.getElementById('stEngines').textContent = (h.engines ? h.engines.length : 9) + ' 合 1';
+  document.getElementById('stEngines').textContent = (h.engines ? h.engines.length : 10) + ' 合 1';
   document.getElementById('stPrivacy').textContent = h.cloud_uploads === 0 ? '零云端上传' : '混合';
   document.getElementById('watchStatus').textContent = '监听状态：' + (h.watcher_running ? '运行中' : '按需扫描') + ' · Inbox: ' + h.paths.inbox;
 

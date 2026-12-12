@@ -56,6 +56,7 @@ def generate_alphabrief_editions(output_dir: Path | str, *, allow_live_http: boo
       <li><strong>privacy-redact-cn</strong>：发给 AI 前万行级可逆脱敏与无损还原（手机号/身份证/银行卡/邮箱/密钥/自定义词）</li>
       <li><strong>bonus-tax-batch-cn</strong>：5,000 人企业年终奖单独/合并/最优拆分算税与 6 大红区预警（公开速算表本地试算）</li>
       <li><strong>freelance-quote-batch-cn</strong>：5,000 笔外包报价与劳务报酬预扣/年度汇算结算（公开预扣率本地试算）</li>
+      <li><strong>invoice-dedup-batch-cn</strong>：5,000 张数电/传统增值税发票本地查重、±¥0.02 税额核验与分税率抵扣汇总（不替代税务局查验平台）</li>
       <li><strong>doc-formatter</strong>：国标 GB/T 7713/7714 学位论文与 GB/T 9704 工程报告排版离线就绪</li>
       <li><strong>excel-forge</strong>：10 万行级脏表清洗 + IQR/MAD 异常审计 + 离线交互 BI 看板就绪</li>
     </ul>
@@ -67,7 +68,7 @@ def generate_alphabrief_editions(output_dir: Path | str, *, allow_live_http: boo
     card_path = out / "alphabrief_cn_pro_card.html"
     atomic_write_text(card_path, card_html)
     manifest = {
-        "engine": "LocalVault-PrivateDigest/2.0",
+        "engine": "LocalVault-PrivateDigest/2.5",
         "status": "PASSED",
         "generated_at_utc": now_iso,
         "offline_mode": not allow_live_http,
